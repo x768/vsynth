@@ -45,31 +45,28 @@ export function show_waveform(canvas, buf)
 function fft(x, sint)
 {
     const WINDOW_WIDTH_1 = WINDOW_WIDTH - 1;
-    const WINDOW_WIDTH_2 = WINDOW_WIDTH >> 1;
     const n4 = WINDOW_WIDTH >> 2;
     let t_step = WINDOW_WIDTH >> 1;
 
     for (let n = 2; n <= WINDOW_WIDTH; n <<= 1) {
         const n2 = n >> 1;
-
-        for (let i = 0; i < WINDOW_WIDTH_2; i += n) {
-            const i2 = i << 1;
+        for (let i = 0; i < WINDOW_WIDTH; i += n) {
             let t = 0;
             for (let k = 0; k < n2; k++) {
                 const sin = -sint[t & WINDOW_WIDTH_1];
                 const cos = sint[(t + n4) & WINDOW_WIDTH_1];
-                const k2 = k << 1;
-                const re1 = x[i2 + k2];
-                const im1 = x[i2 + k2 + 1];
-                const re2 = x[i2 + k2 + n];
-                const im2 = x[i2 + k2 + n + 1];
+                const ik2 = (i + k) << 1;
+                const re1 = x[ik2];
+                const im1 = x[ik2 + 1];
+                const re2 = x[ik2 + n];
+                const im2 = x[ik2 + n + 1];
                 const re3 = re2 * cos - im2 * sin;
                 const im3 = re2 * sin + im2 * cos;
 
-                x[i2 + k2] = re1 + re3;
-                x[i2 + k2 + 1] = im1 + im3;
-                x[i2 + k2 + n] = re1 - re3;
-                x[i2 + k2 + n + 1] = im1 - im3;
+                x[ik2] = re1 + re3;
+                x[ik2 + 1] = im1 + im3;
+                x[ik2 + n] = re1 - re3;
+                x[ik2 + n + 1] = im1 - im3;
                 t += t_step;
             }
         }
@@ -137,7 +134,7 @@ export function show_spectrum(canvas, buf)
             const v0 = b1[y * 2];
             const v1 = b1[y * 2 + 1];
             const y0 = h - y - 1;
-            const v = (Math.log(v0 * v0 + v1 * v1 + 0.000001) * 28 + 95) | 0;
+            const v = (Math.log(v0 * v0 + v1 * v1 + 0.000001) * 30 + 60) | 0;
             const i = (x2 + y0 * w) << 2;
             const v2 = v * 2;
             img.data[i + 0] = v2;
