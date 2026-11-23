@@ -171,7 +171,7 @@ button:not(:disabled):hover {
     margin: auto;
     padding: 10px;
     user-select: none;
-    box-shadow: 3px 3px 6px var(--fg-color);
+    box-shadow: 3px 3px 6px var(--border-color);
     background: var(--bg-color);
     color: var(--fg-color);
 }
@@ -403,7 +403,7 @@ button:not(:disabled):hover {
     position-area: bottom span-right;
     margin: 0;
     border: none;
-    box-shadow: 3px 3px 6px var(--fg-color);
+    box-shadow: 3px 3px 6px var(--border-color);
     overflow-y: scroll;
     background: var(--bg2-color);
 }
