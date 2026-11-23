@@ -35,10 +35,9 @@ $ python make.py
 
 ## node.js で使う
 
-### 注意
-
-1. ベータ版のため、破壊的変更が頻繁に入ります。
-2. ライセンスはGPLです。
+> [!CAUTION]
+> 1. ベータ版のため、破壊的変更が頻繁に入ります。
+> 2. ライセンスはGPLです。
 
 ```sh
 $ npm install github:x768/vsynth
