@@ -1,7 +1,7 @@
 export class DataHolder
 {
     /**
-     * 
+     * Open IndexedDB or Create if not exist
      * @returns {Promise<DataHolder>}
      */
     static async open() {
@@ -12,7 +12,7 @@ export class DataHolder
             });
             request.addEventListener('success', e => {
                 const db = new DataHolder(e.target.result);
-                db.init().then(() => resolve(db));
+                db.#init().then(() => resolve(db));
             });
             request.addEventListener('upgradeneeded', e => {
                 this.db = e.target.result;
@@ -49,6 +49,13 @@ export class DataHolder
         return ret;
     }
 
+    /**
+     * Initialize IndexedDB (delete all)
+     */
+    static delete_database() {
+        window.indexedDB.deleteDatabase('NinbosVoice');
+    }
+
     constructor(db) {
         this.db = db;
         this.filename_single = '{voice} - {text}';
@@ -56,19 +63,12 @@ export class DataHolder
         this.lang = '';
     }
 
-    /**
-     * @returns {Promise<void>}
-     */
-    async init() {
+    async #init() {
         const store = this.#open_read('config');
         const list = await DataHolder.#to_promise(store.getAll());
         for (const row of list) {
             this[row.key] = row.value;
         }
-    }
-
-    delete_database() {
-        window.indexedDB.deleteDatabase('NinbosVoice');
     }
 
     /**

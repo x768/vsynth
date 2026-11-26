@@ -886,7 +886,7 @@ export class TtsPage
             }
         }
 
-        const wav = new WavFile(SAMPLING_RATE, 1, 1);
+        const wav = new WavFile(1, 1);
         this.dialog.show_download(new Blob([wav.create(list)]), filename);
     }
     #wavfile_download_list() {
@@ -899,7 +899,7 @@ export class TtsPage
             const synth = new VoiceSynth(item.voice);
             synth.set_pfn(item.pfn, item.speed, item.pitch + 4800, item.accent, item.get_volume_linear());
             const filename = TtsPage.#create_filename(this.db.get_filename_seq(), i + 1, item);
-            const wav = new WavFile(SAMPLING_RATE, 1, 1)
+            const wav = new WavFile(1, 1)
             list.push([new Blob([wav.create([synth])]), filename]);
         }
         this.dialog.show_download_list(list);

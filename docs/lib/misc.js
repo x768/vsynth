@@ -1,4 +1,4 @@
-import { VoiceSynth } from './vsynth.js';
+import { SAMPLING_RATE, VoiceSynth } from './vsynth.js';
 
 /**
  * 
@@ -70,8 +70,7 @@ export class WavFile
      * @param {number} gain 
      * @param {number} limit 0 ... 1
      */
-    constructor(sample_rate, gain, limit) {
-        this.sample_rate = sample_rate;
+    constructor(gain, limit) {
         this.compressor = new Compressor(gain, limit);
     }
     static #set_str(buf, offset, str) {
@@ -103,8 +102,8 @@ export class WavFile
         WavFile.#set_i32(buf, 16, 16);       // sizeof fmt
         WavFile.#set_i16(buf, 20, 1);        // PCM
         WavFile.#set_i16(buf, 22, 1);        // channels
-        WavFile.#set_i32(buf, 24, this.sample_rate);
-        WavFile.#set_i32(buf, 28, this.sample_rate * 2);
+        WavFile.#set_i32(buf, 24, SAMPLING_RATE);
+        WavFile.#set_i32(buf, 28, SAMPLING_RATE * 2);
         WavFile.#set_i16(buf, 32, 2);        // bytes/block
         WavFile.#set_i16(buf, 34, 16);       // bits/sample
         WavFile.#set_str(buf, 36, 'data');

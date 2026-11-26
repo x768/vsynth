@@ -45,7 +45,7 @@ $ npm install github:x768/vsynth
 
 ```js
 import { writeFileSync } from 'node:fs';
-import { SAMPLING_RATE, VoiceSynth } from 'ninbosvoice-tts/lib/vsynth.js';
+import { VoiceSynth } from 'ninbosvoice-tts/lib/vsynth.js';
 import { WavFile } from 'ninbosvoice-tts/lib/misc.js';
 import { get_dictionary } from 'ninbosvoice-tts/lib/helper.js';
 import * as ja from 'ninbosvoice-tts/lang/ja.js';
@@ -61,7 +61,7 @@ const pfn = new ja.ToSound({}).conv(phonemic);
 const synth = new VoiceSynth(VoiceSynth.default_voice());
 synth.set_pfn(pfn, 480, 4800, 400, 1);
 
-const wav = new WavFile(SAMPLING_RATE, 1, 1);
+const wav = new WavFile(1, 1);
 writeFileSync('ohayou.wav', wav.create([synth]));
 ```
 

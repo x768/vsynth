@@ -545,7 +545,7 @@ class ConfigPage
         });
 
         document.getElementById('initialize-db').addEventListener('click', () => {
-            dialog.show_delete_conform(db);
+            dialog.show_delete_conform(() => DataHolder.delete_database(), false);
         });
     }
 
@@ -607,20 +607,18 @@ class LanguagePage
 
     /**
      * 
-     * @param {DataHolder} db 
+     * @param {DataHolder?} db 
      */
     constructor(db) {
-        this.db = db;
-        this.lang = db.lang !== '' ? db.lang : LanguagePage.#get_default_lang();
+        this.lang = !db || db.lang === '' ? LanguagePage.#get_default_lang() : db.lang;
         const lang_select = document.getElementById('setting-language');
         lang_select.value = this.lang;
         lang_select.addEventListener('change', e => {
             this.lang = e.currentTarget.value;
             this.res = LanguagePage.#get_resource(this.lang);
             this.update();
-            this.db.config_save('lang', this.lang);
+            if (db) db.config_save('lang', this.lang);
         });
-        if (db.lang !== '') db.config_save('lang', this.lang);
         this.res = LanguagePage.#get_resource(this.lang);
     }
     /**
@@ -656,7 +654,7 @@ class LanguagePage
     }
 }
 
-document.addEventListener('DOMContentLoaded', async () =>
+async function initialize()
 {
     const db = await DataHolder.open();
 
@@ -696,5 +694,20 @@ document.addEventListener('DOMContentLoaded', async () =>
     } else {
         tab.init('config');
     }
-    document.body.style.display = 'grid';
+}
+
+document.addEventListener('DOMContentLoaded', async () =>
+{
+    try {
+        await initialize();
+        document.body.style.display = 'grid';
+    } catch {
+        const lang_page = new LanguagePage(null);
+        const dialog = new FileDialogSet(lang_page);
+        document.body.style.display = 'grid';
+        for (const page of document.getElementsByClassName('page')) {
+            page.style.display = 'none';
+        }
+        dialog.show_delete_conform(() => DataHolder.delete_database(), true);
+    }
 });

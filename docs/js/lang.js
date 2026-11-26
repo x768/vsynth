@@ -72,6 +72,7 @@ export const resources = {
         'initialize-db': 'Initialize IndexedDB',
         'delete-all': 'Warning: Pressing this button will delete all stored data.',
         'confirm-delete-all': 'Are you sure to delete all stored data?',
+        'confirm-delete-fallback': 'The stored data is corrupted, so IndexedDB will be initialized.',
         'delete-complete': 'All stored data has been deleted. Please close this page.',
         'confirm-delete-voice': 'Are you sure to delete “{0}”?',
 
@@ -132,6 +133,7 @@ export const resources = {
         'initialize-db': 'IndexedDB の初期化',
         'delete-all': '警告: ボタンを押すと保存されているすべてのデータを削除します。',
         'confirm-delete-all': '保存されているすべてのデータを削除してもよろしいですか？',
+        'confirm-delete-fallback': '保存されているデータが壊れているため、 IndexedDB を初期化します。',
         'delete-complete': '保存されているすべてのデータは削除されました。このままページを閉じてください。',
         'confirm-delete-voice': '「{0}」を削除しますか？',
 
@@ -193,6 +195,7 @@ export const resources = {
         'initialize-db': '初始化 IndexedDB',
         'delete-all': '警告: 按下此按钮将删除所有已存储的数据。',
         'confirm-delete-all': '您确定要删除所有已存储的数据吗？',
+        'confirm-delete-fallback': '存储的数据已损坏，因此将对 IndexedDB 进行初始化。',
         'delete-complete': '所有已存储的数据均已删除。请关闭此页面。',
         'confirm-delete-voice': '确定要删除“{0}”吗？',
 
@@ -251,6 +254,7 @@ export const resources = {
         'initialize-db': '初始化 IndexedDB',
         'delete-all': '警告: 按下此按鈕將刪除所有已儲存的資料。',
         'confirm-delete-all': '您確定要刪除所有已儲存的資料嗎？',
+        'confirm-delete-fallback': '儲存的資料已損毀，因此將初始化 IndexedDB 。',
         'delete-complete': '所有已儲存的資料均已刪除。請關閉此頁面。',
         'confirm-delete-voice': '確定要刪除「{0}」嗎？',
 

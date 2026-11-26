@@ -108,23 +108,29 @@ export class FileDialogSet
     }
 
     /**
-     * 
-     * @param {DataHolder} db 
+     * Confirm to delete all data
+     * @param {void()} callback to delete database
+     * @param {boolean} fallback
      * @returns {Promise<void>}
      */
-    show_delete_conform(db) {
+    show_delete_conform(callback, fallback) {
         this.ok_button.textContent = this.lang.res.ok;
         this.ok_button.style.display = '';
         this.ok_button.disabled = false;
-        this.cancel_button.textContent = this.lang.res.cancel;
-        this.warning_message.textContent = this.lang.res['confirm-delete-all'];
+        if (fallback) {
+            this.dialog.setAttribute('closedby', 'none');
+            this.cancel_button.style.display = 'none';
+        } else {
+            this.cancel_button.textContent = this.lang.res.cancel;
+        }
+        this.warning_message.textContent = this.lang.res[fallback ? 'confirm-delete-fallback' : 'confirm-delete-all'];
         this.warning_message.style.display = '';
         this.on_press_ok = () => {
             this.dialog.setAttribute('closedby', 'none');
             this.ok_button.disabled = true;
             this.cancel_button.disabled = true;
             this.warning_message.textContent = this.lang.res['delete-complete'];
-            db.delete_database();
+            callback();
         };
 
         this.#show_dialog();
