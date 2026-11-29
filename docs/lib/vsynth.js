@@ -326,7 +326,7 @@ class ResonatorSet
         for (let ix = 0; ix < this.r.length; ix++) {
             const p = list.p[ix];
             const freq = p.freq >> 16;
-            const width = p.left >> 18;
+            const width = 120;
             const height = p.height >> 15;
             this.r[ix].set_param(freq, width, height);
         }
@@ -347,7 +347,7 @@ class ResonatorSet
                 amp = 0.15;
             } else if (prm.f > 1) {
                 pitch = (prm.f + 5) * 450;
-                amp = (9 - prm.f) * 0.0125;
+                amp = 0.10;
             } else {
                 pitch = (prm.f + 2) * 900;
                 amp = 0.10;
@@ -609,6 +609,7 @@ export class VoiceSynth
         }
         let prev_v = 0;
         let first = true;
+        let stress = [];
 
         for (const src of src_list) {
             let fwd = 0;
@@ -631,6 +632,8 @@ export class VoiceSynth
                 const ch = seg[0];
                 if (ch === '=') {
                     chunk.len = Number.parseFloat(seg.substring(1));
+                } else if (seg === '*') {
+                    stress.push(ret.indexOf(chunk));
                 } else if (seg === '$') {
                     tail = ret.length;
                     off = 0;
@@ -657,10 +660,14 @@ export class VoiceSynth
                     off = 0;
                     head = false;
                 } else if (seg === '.') {
-                    ret.push({cmd: 'A', fwd:0, off:0, val:0});
-                    ret.push({cmd: 'A', fwd:1, off:0, val:0});
+                    ret.push({cmd:'A', fwd:0, off:0, val:0});
+                    ret.push({cmd:'A', fwd:1, off:0, val:0});
+                    VoiceSynth.#adjust_stress(ret, stress);
+                    if (stress.length > 0) {
+                        stress = [];
+                    }
                 } else if (seg === '!') {
-                    ret.push({cmd: 'v', fwd:fwd, off:off, val:prev_v});
+                    ret.push({cmd:'v', fwd:fwd, off:off, val:prev_v});
                     ret.push({cmd:'fmt', fwd:fwd, off:off, val: VoiceSynth.#copy_obj(fmt)});
                 } else {
                     let fmt_exist = false;
@@ -720,9 +727,47 @@ export class VoiceSynth
         return ret;
     }
 
+    static #adjust_stress(ret, stress) {
+        if (stress.length < 3) return;
+        let n = 0;
+        let length = 0;
+
+        for (let i = 0; i < stress.length - 1; i++) {
+            const begin = stress[i];
+            const end = stress[i + 1];
+            for (let j = begin + 1; j < end; j++) {
+                if (ret[j].cmd === 'chunk') {
+                    length += ret[j].len;
+                }
+            }
+            if (length > 0) n++;
+        }
+        if (n < 2) return;
+        const span = length / n + 1.5;
+
+        for (let i = 0; i < stress.length - 1; i++) {
+            const begin = stress[i];
+            const end = stress[i + 1];
+            let len = 0;
+            for (let j = begin + 1; j < end; j++) {
+                if (ret[j].cmd === 'chunk') {
+                    len += ret[j].len;
+                }
+            }
+            if (len > 0) {
+                const r = span / (len + 1.5);
+                for (let j = begin + 1; j < end; j++) {
+                    if (ret[j].cmd === 'chunk') {
+                        ret[j].len *= r;
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * 
-     * @param {{cmd:string, fwd:number, off:number, val:object, len:number?, head:number?, tail:number?}[]} cmd 
+     * @param {{cmd:string, fwd:number, off:number, val:object, len:number?, head:number?, tail:number?, stress:boolean?}[]} cmd 
      * @param {number} ut ticks per chunk
      * @param {number} init_ticks 
      * @param {number} volume 0 ... 1
