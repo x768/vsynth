@@ -642,7 +642,7 @@ class LanguagePage
     }
 
     /**
-     * 
+     * returns SpeechLang of current UI lang
      * @returns {SpeechLang}
      */
     get_speech_lang() {
@@ -667,8 +667,7 @@ async function initialize()
 
     lang_page.update();
     const speech_lang = lang_page.get_speech_lang();
-    await speech_lang.load();
-    speech_lang.to_phonemic.load(await db.get_dic(speech_lang.tag));
+    await speech_lang.load(db);
 
     voices_page.on_list_change = () => tts_page.refresh_icon = true;
 

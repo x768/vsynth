@@ -1,4 +1,4 @@
-import { SAMPLING_RATE, VoiceSynth } from '../lib/vsynth.js';
+import { VoiceSynth } from '../lib/vsynth.js';
 import { WavFile } from '../lib/misc.js';
 import { SpeechNote } from './note.js';
 import { speech_langs } from './lang.js';
@@ -9,32 +9,19 @@ class TtsItem
     /**
      * 
      * @param {object} voice voice porfile object
-     * @param {SpeechLang} lang 
      * @param {obj|null} obj to_json_object() created object or null
      */
-    constructor(voice, lang, obj) {
+    constructor(voice, obj) {
         this.voice = voice;
-        if (obj) {
-            this.lang = obj.lang;
-            this.text = obj.text;
-            this.phonemic = obj.phonemic;
-            this.speed = obj.speed;
-            this.pitch = obj.pitch;
-            this.accent = obj.accent;
-            this.volume = obj.volume;
-            this.voicing = obj.voicing;
-            this.pfn = obj.pfn;
-        } else {
-            this.lang = lang.tag;
-            this.text = '';
-            this.phonemic = '';
-            this.speed = lang.params.speed;
-            this.accent = lang.params.accent;
-            this.pitch = 0;
-            this.volume = 0; // dB
-            this.voicing = 10;
-            this.pfn = [];
-        }
+        this.lang = obj.lang;
+        this.text = obj.text;
+        this.phonemic = obj.phonemic;
+        this.speed = obj.speed;
+        this.pitch = obj.pitch;
+        this.accent = obj.accent;
+        this.volume = obj.volume;
+        this.voicing = obj.voicing;
+        this.pfn = obj.pfn;
         this.text_area = $e('div', null, this.get_text());
         this.elem = $e('div', {'class': 'tts-item', draggable:'true'},
             $e('div', {'class': 'tts-voice-select'}, $e('img', {width:32, height:32})),
@@ -42,19 +29,6 @@ class TtsItem
             $e('div', {'class': 'tts-item-del'}, create_icon('x'))
         );
         this.update_icon();
-    }
-    /**
-     * Load js module and dictionary
-     * @param {DataHolder} db 
-     */
-    async load_speech_lang(db) {
-        const lang = speech_langs[this.lang];
-        if (!lang.is_loaded()) {
-            await lang.load();
-            if (lang.use_dic) {
-                lang.to_phonemic.load(await db.get_dic(this.lang));
-            }
-        }
     }
     update_icon() {
         this.elem.getElementsByTagName('img')[0].setAttribute('src', this.voice.icon);
@@ -66,6 +40,12 @@ class TtsItem
     end_edit(edit_root) {
         edit_root.remove();
         this.text_area.textContent = this.get_text();
+    }
+    clear_text() {
+        this.text = '';
+        this.phonemic = '';
+        this.text_area.textContent = '';
+        this.pfn = [];
     }
     select() {
         this.elem.classList.add('tts-selected');
@@ -158,7 +138,7 @@ export class TtsPage
      * @param {DataHolder} db 
      * @param {object} voices 
      * @param {FileDialogSet} dialog 
-     * @param {SpeechLang} speech_lang 
+     * @param {LanguagePage} lang 
      * @param {WavPlayer} player 
      */
     constructor(db, voices, dialog, lang, player) {
@@ -167,7 +147,6 @@ export class TtsPage
         this.dialog = dialog;
         this.player = player;
         this.lang = lang;
-        this.speech_lang = lang.get_speech_lang();
  
         this.list = document.getElementById('tts-list');
         this.sub_save = document.getElementById('sub-save-proj');
@@ -217,7 +196,7 @@ export class TtsPage
         this.text_changed = false;
         this.is_page_showing = false;
 
-        this.#init_language();
+        this.#init_language(lang.get_speech_lang());
 
         this.sub_undo.addEventListener('click', () => {
             this.undo();
@@ -230,7 +209,7 @@ export class TtsPage
             for (const it of this.items) {
                 it.unselect();
             }
-            const new_item = new TtsItem(this.voices[0], this.speech_lang, null);
+            const new_item = new TtsItem(this.voices[0], this.#get_lang_params());
             this.#add_item(new_item);
             this.push_undo({type:'del', i:this.items.length - 1});
             new_item.select();
@@ -298,6 +277,22 @@ export class TtsPage
                 item.pitch = this.tts_pitch.get();
                 item.accent = this.tts_accent.get();
                 item.volume = this.tts_volume.get();
+            }
+        });
+        document.getElementById('tts-language').addEventListener('change', async () => {
+            const item = this.selecting_item;
+            const ln = speech_langs[this.tts_language.value];
+            if (!ln.is_loaded()) {
+                await ln.load(this.db);
+            }
+            if (item !== null) {
+                this.push_undo({type:'text', i:item.get_index(), v:item.to_json_object()});
+                item.lang = ln.tag;
+                item.speed = ln.params.speed;
+                item.accent = ln.params.accent;
+                this.#set_parameters(item);
+                item.clear_text();
+                this.#set_note();
             }
         });
         document.getElementById('tts-parameter-pfn').addEventListener('change', () => {
@@ -383,16 +378,14 @@ export class TtsPage
             const list = await this.db.get_all_projects();
             const f = await this.dialog.select_project(list, false);
             if (f !== null) {
-                let found = null;
                 for (const pj of list) {
                     if (pj.name === f) {
-                        found = pj.value;
+                        this.#set_filename(f);
+                        this.#load_json_object(pj.value);
+                        this.clear_undo();
                         break;
                     }
                 }
-                this.#set_filename(f);
-                this.#load_json_object(found);
-                this.clear_undo();
             }
         });
         this.sub_save.addEventListener('click', () => {
@@ -456,11 +449,12 @@ export class TtsPage
         this.is_playing = false;
     }
 
-    #init_language() {
+    #init_language(speech_lang) {
         for (const lang_tag in speech_langs) {
             const lang = speech_langs[lang_tag];
             this.tts_language.appendChild($e('option', {'data-res':lang.tag, value:lang.tag}));
         }
+        this.tts_language.value = speech_lang.tag;
         this.lang.update_node(this.tts_language);
     }
 
@@ -554,7 +548,7 @@ export class TtsPage
         switch (p.type) {
         case 'add':
             p2 = {type:'del', i:p.i};
-            this.#add_item_at(new TtsItem(this.#find_voice_by_name(p.v.voice), this.speech_lang, p.v), p.i);
+            this.#add_item_at(new TtsItem(this.#find_voice_by_name(p.v.voice), p.v), p.i);
             break;
         case 'swap':
             p2 = {type:'swap', src:p.dst, dst:p.src};
@@ -567,7 +561,7 @@ export class TtsPage
         case 'parameter':
         case 'text':
             p2 = {type:p.type, i:p.i, v:this.items[p.i].to_json_object()};
-            this.#set_item_at(new TtsItem(this.#find_voice_by_name(p.v.voice), this.speech_lang, p.v), p.i);
+            this.#set_item_at(new TtsItem(this.#find_voice_by_name(p.v.voice), p.v), p.i);
             break;
         case 'voice':
             p2 = {type:'voice', i:p.i, v:this.items[p.i].voice.name};
@@ -728,6 +722,7 @@ export class TtsPage
 
         this.last_selected = item;
         this.editing_item = item;
+        this.selecting_item = item;
         this.edit_text.value = item.text;
         this.edit_phonemic.value = item.phonemic;
         item.begin_edit(this.edit_root);
@@ -763,7 +758,7 @@ export class TtsPage
         for (const item of items) {
             synth.set_pfn(item.pfn, item.speed, 4800, 400, 1.0);
         }
-        const note = new SpeechNote(synth, SAMPLING_RATE);
+        const note = new SpeechNote(synth);
         const chunk = note.draw(document.getElementById('tts-note-svg'));
         if (keep) {
             for (const ch of chunk) {
@@ -804,11 +799,25 @@ export class TtsPage
             });
         }
     }
+    #get_lang_params() {
+        const lang = speech_langs[this.tts_language.value];
+        return {
+            lang:lang.tag,
+            text: '',
+            phonemic: '',
+            speed: lang.params.speed,
+            accent: lang.params.accent,
+            pitch: 0,
+            volume: 0, // dB
+            voicing: 10,
+            pfn: [],
+        };
+    }
     #enter_line_done() {
         const item = this.editing_item;
         const idx = item.get_index();
         if (idx === this.items.length - 1) {
-            this.#add_item(new TtsItem(this.voices[0], this.speech_lang, null));
+            this.#add_item(new TtsItem(this.voices[0], this.#get_lang_params()));
             this.push_undo({type:'del', i:this.items.length - 1});
         }
         if (idx < this.items.length - 1) {
@@ -917,10 +926,8 @@ export class TtsPage
         this.items = [];
         if (obj) {
             for (const it of obj.items) {
-                this.#add_item(new TtsItem(this.#find_voice_by_name(it.voice), this.speech_lang, it));
+                this.#add_item(new TtsItem(this.#find_voice_by_name(it.voice), it));
             }
-        } else {
-            this.#add_item(new TtsItem(this.voices[0], this.speech_lang, null));
         }
         if (this.items.length > 0) {
             this.items[0].select();

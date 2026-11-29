@@ -1,3 +1,5 @@
+import { SAMPLING_RATE } from '../lib/vsynth.js';
+
 class SpeechInc
 {
     constructor(init) {
@@ -41,8 +43,7 @@ export class SpeechNote
         return e;
     }
 
-    constructor(vsynth, sampling_rate) {
-        this.sampling_rate = sampling_rate;
+    constructor(vsynth) {
         this.total_ticks = vsynth.get_remaining();
         const chunks = vsynth.get_chunk_count();
         this.scale = chunks > 0 ? 80 * vsynth.get_chunk_count() / this.total_ticks : 1;
@@ -124,7 +125,7 @@ export class SpeechNote
                 break;
             }
         }
-        const semivowel_thres = (this.sampling_rate * 0.1) | 0;
+        const semivowel_thres = (SAMPLING_RATE * 0.1) | 0;
         for (let i = 0; i < a.length; i++) {
             const f1 = a[i];
             if (f1 === null) continue;
