@@ -1,0 +1,144 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/page-lang.js"></script>
+<title>Application structure</title>
+</head>
+<body>
+<div id="language-select">
+<select id="language" data-list="en,ja"></select>
+</div>
+<main>
+<h1 data-ja="アプリケーションの構成">Application structure</h1>
+<h2 data-ja="モジュール">Modules</h2>
+<p data-ja="NinbosVoice は、概ね以下の3つのモジュールに分けられます。(JavaScript のモジュールとは異なります)"
+>NinbosVoice can be broadly categorized into the following three modules. (not a JavaScript modules)</p>
+
+<ol>
+<li><span data-ja="Web アプリ UI">Web Application UI</span>
+    <ul>
+        <li data-ja="UI の表示、データの保存・読み込み、音声の再生を行います。">
+            It handles screen display, data saving and loading and audio playback.</li>
+        <li data-ja="ソースコードの場所は `js/` です。">
+            The source code is located in <span class="code">js/</span>.</li>
+    </ul>
+</li>
+<li><span data-ja="自然言語処理">Natural Language Processing</span>
+    <ul>
+        <li data-ja="各言語で書かれたテキストを Phonemic 表記に変換する処理と、Phonemic 表記を PFN に変換する処理が含まれています。">
+            It includes a process for converting text written in each languages into a phonemic representation, as well as a process for converting that phonemic representation into PFN.</li>
+        <li data-ja="Phonemic 表記は言語により異なります。日本語であればローマ字を用います。">
+            The method for representing phonemes varies by language. For English, ARPABET is used.</li>
+        <li data-ja="ソースコードの場所は `lang/(LANGTAG).js` です。">
+            The source code is located in <span class="code">lang/(LANGTAG).js</span>.</li>
+    </ul>
+</li>
+<li><span data-ja="波形合成">Waveform Synthesize</span>
+    <ul>
+        <li data-ja="PFN から波形を生成します。">
+            Generate a waveform from a PFN.</li>
+        <li data-ja="波形は Float32 の配列、または WAV ファイル形式で生成できます。">
+            Waveforms can be generated as an array of Float32 or in WAV file format.</li>
+        <li data-ja="node.js から利用するときに使える関数が含まれます。">
+            It contains functions that can be used when working from node.js.</li>
+        <li data-ja="ソースコードの場所は `lib/` です。">
+            The source code is located in <span class="code">lib/</span>.</li>
+    </ul>
+</li>
+</ol>
+<p data-ja="npm でインストールすると、上記の 2 と 3 の機能が入ります。">Installing via npm includes the features mentioned in 2 and 3 above.</p>
+<p data-ja="PFN については、以下のページを参照してください。">Please refer to the following page for information on PFN.</p>
+<p><a href="./pfn.html" data-ja="弁別素性表記">Phonetic Feature Notation</a></p>
+
+<h2 data-ja="音声合成処理の流れ">Workflow of the speech synthesis process</h2>
+<svg class="chart" style="width:600px;height:500px" viewBox="0,0,600,500">
+    <g transform="translate(10, 50)">
+        <rect x="0" y="0" width="480" height="170" class="chart-module" fill="rgb(255 255 0/25%)"></rect>
+    </g>
+    <g transform="translate(10, 290)">
+        <rect x="0" y="0" width="480" height="120" class="chart-module" fill="rgb(0 255 255/25%)"></rect>
+    </g>
+    <path d="M100,34 L100,310 L90,300 M110,300 L100,310" class="graph" stroke-width="6" fill="none"></path>
+    <path d="M400,34 L400,310 L390,300 M410,300 L400,310" class="graph" stroke-width="6" fill="none"></path>
+    <path d="M140,330 L140,430 L130,420 M150,420 L140,430" class="graph" stroke-width="6" fill="none"></path>
+    <path d="M360,330 L360,430 L350,420 M370,420 L360,430" class="graph" stroke-width="6" fill="none"></path>
+    <g transform="translate(40, 10)">
+        <rect x="0" y="0" width="120" height="24" class="chart-data"></rect>
+        <text x="3" y="18">こんにちは</text>
+    </g>
+    <g transform="translate(340, 10)">
+        <rect x="0" y="0" width="120" height="24" class="chart-data"></rect>
+        <text x="3" y="18">Hello</text>
+    </g>
+    <g transform="translate(250, 10)">
+        <text x="0" y="18" text-anchor="middle">Source</text>
+    </g>
+    <g transform="translate(30, 70)">
+        <rect x="0" y="0" width="140" height="24" class="chart-class"></rect>
+        <text x="70" y="18" text-anchor="middle">ja.ToPhonemic</text>
+    </g>
+    <g transform="translate(330, 70)">
+        <rect x="0" y="0" width="140" height="24" class="chart-class"></rect>
+        <text x="70" y="18" text-anchor="middle">en.ToPhonemic</text>
+    </g>
+    <g transform="translate(40, 120)">
+        <rect x="0" y="0" width="120" height="24" class="chart-data"></rect>
+        <text x="3" y="18">koNNICHIWA</text>
+    </g>
+    <g transform="translate(340, 120)">
+        <rect x="0" y="0" width="120" height="24" class="chart-data"></rect>
+        <text x="3" y="18">heh-low1</text>
+    </g>
+    <g transform="translate(250, 120)">
+        <text x="0" y="18" text-anchor="middle">Phonemic</text>
+    </g>
+    <g transform="translate(30, 170)">
+        <rect x="0" y="0" width="140" height="24" class="chart-class"></rect>
+        <text x="70" y="18" text-anchor="middle">ja.ToSound</text>
+    </g>
+    <g transform="translate(330, 170)">
+        <rect x="0" y="0" width="140" height="24" class="chart-class"></rect>
+        <text x="70" y="18" text-anchor="middle">en.ToSound</text>
+    </g>
+    <g transform="translate(40, 240)">
+        <rect x="0" y="0" width="120" height="24" class="chart-data"></rect>
+        <text x="3" y="18">L7o2v0c 40 ...</text>
+    </g>
+    <g transform="translate(340, 240)">
+        <rect x="0" y="0" width="120" height="24" class="chart-data"></rect>
+        <text x="3" y="18">fo6v0 50 v0 ...</text>
+    </g>
+    <g transform="translate(250, 240)">
+        <text x="0" y="18" text-anchor="middle">PFN</text>
+    </g>
+    <g transform="translate(30, 310)">
+        <rect x="0" y="0" width="440" height="24" class="chart-class"></rect>
+        <text x="220" y="18" text-anchor="middle">VoiceSynth</text>
+    </g>
+    <g transform="translate(30, 360)">
+        <rect x="220" y="0" width="220" height="24" class="chart-class"></rect>
+        <text x="330" y="18" text-anchor="middle">WavFile</text>
+    </g>
+    <g transform="translate(90, 430)">
+        <rect x="0" y="0" width="100" height="40" class="chart-data"></rect>
+        <path d="M0,20 L100,20 M10,16 L10,24 M14,12 L14,28 M18,8 L18,32 M22,6 L22,34 M26,8 L26,32 M30,12 L30,28 M34,16 L34,24 M42,16 L42,24 M46,12 L46,28 M50,10 L50,30 M54,12 L54,28 M58,16 L58,24 M66,16 L66,24 M70,12 L70,28 M74,8 L74,32 M78,6 78,34 M82,8 L82,32 M86,12 L86,28 M90,16 L90,24" class="graph" stroke-width="2"></path>
+        <text x="50" y="58" text-anchor="middle">Float32Array</text>
+    </g>
+    <g transform="translate(335, 430)">
+        <path d="M0,0 L40,0 L50,10 L50,60 L0,60 z" class="chart-data"></path>
+        <path d="M0,20 L50,20 M6,16 L6,24 M10,12 L10,28 M14,10 L14,30 M18,12 L18,28 M22,16 L22,24 M30,16 L30,24 M34,12 L34,28 M38,12 L38,28 M42,16 L42,24" class="graph" stroke-width="2"></path>
+        <text x="25" y="50" text-anchor="middle">WAV</text>
+    </g>
+</svg>
+<p
+data-ja="日本語の音声合成に必要なクラスは、`lang/ja.js` の `ToPhonimic`, `ToSound` と、 `VoiceSynth` です。"
+>The classes required for English speech synthesis are <span class="code">ToPhonimic</span>, <span class="code">ToSound</span> in <span class="code">lang/en.js</span> and <span class="code">VoiceSynth</span>.</p>
+<p data-ja="`WavFile` クラスで音声ファイル (WAV) に変換できますが、音声データを `Float32Array` (24kHz、モノラル) で取得して好きなライブラリで変換することも可能です。"
+>While you can use the <span class="code">WavFile</span> class to convert data into a WAV audio file, it is also possible to retrieve the audio data as a <span class="code">Float32Array</span> (24 kHz, mono) and perform the conversion using a library of your choice.</p>
+
+</main>
+</body>
+</html>

@@ -57,6 +57,9 @@ ul, ol, dl {
 li {
     margin: 0.05em 0;
 }
+dt {
+    font-weight: bold;
+}
 dd {
     margin: 0.1em 1.5em;
 }
