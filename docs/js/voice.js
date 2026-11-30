@@ -59,19 +59,6 @@ class TabPage
 
 class VoicesPage
 {
-    // 皆さんこんにちは
-    static SAMPLE_JA = [
-        ' fLnv 30 fv %7 ! | %5 p0 | 10 A %7 A8',
-        ' Fnv 60 f5o9v %7 ! | %5 p',
-        ' Fv0c5s 40 c5s 10 v0c0 10 f5o9v %7 ! | %5 p0',
-        ' =0.8 f0nv %7 ! | %5 p0',
-        ' L7o2v0c 40 v0 10 o5L7v %7 ! | %5 p0',
-        ' =0.8 Fnv %7 ! | %5 p5',
-        ' fnv 30 fv %7 ! | %5 p5',
-        ' Fv0cs 20 fv0c3s 40 v0 10 fv %7 ! | %5 p5',
-        ' f5L8v 50 f5o9v %7 ! | %5 p5 %7 A8',
-        ' .'];
-
     static #create_number(key, i, min, max) {
         return $e('input', {type:'number', min, max, step:'10', size:'4', 'data-key':key, 'data-i':i});
     }
@@ -222,9 +209,14 @@ class VoicesPage
             t.value = max;
         }
     }
-    #play_sample(button) {
+    async #play_sample(button) {
         const synth = new VoiceSynth(this.get_voice());
-        synth.set_pfn(VoicesPage.SAMPLE_JA, 480, 4800, 400, 1.0);
+        const lang = this.lang.get_speech_lang();
+        if (!lang.is_loaded()) {
+            await lang.load(this.db);
+        }
+        const pfn = new lang.ToSound({}).conv(lang.sample_phrase);
+        synth.set_pfn(pfn, lang.params.speed, 4800, lang.params.accent, 1.0);
         const buf = new Float32Array(synth.get_remaining());
         synth.generate(buf);
         this.player.play(buf).then(() => {

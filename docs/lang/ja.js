@@ -1,8 +1,11 @@
 //#dynload _lang_mods['./lang/ja.js']
-export const params = {
+export const PARAMS = {
     speed: 480,
     accent: 400,
 };
+
+// 皆さんこんにちは
+export const SAMPLE_PHRASE = 'miNAsankoNNICHIWA ';
 
 class Word
 {

@@ -1,8 +1,11 @@
 //#dynload _lang_mods['./lang/en.js']
-export const params = {
+export const PARAMS = {
     speed: 250,
     accent: 400,
 };
+
+// Hello everyone.
+export const SAMPLE_PHRASE = 'hah-low1-eh1v-riy-wah2n ';
 
 export class ToPhonemic
 {

@@ -8,6 +8,7 @@ class SpeechLang
         this.to_phonemic = null;
         this.ToSound = null;
         this.params = null;
+        this.sample_phrase = null;
     }
 
     is_loaded() {
@@ -19,7 +20,8 @@ class SpeechLang
         const mod = await import(`../lang/${this.tag}.js`);
         this.to_phonemic = new mod.ToPhonemic();
         this.ToSound = mod.ToSound;
-        this.params = mod.params;
+        this.params = mod.PARAMS;
+        this.sample_phrase = mod.SAMPLE_PHRASE;
         if (this.use_dic && db) {
             this.to_phonemic.load(await db.get_dic(this.tag));
         }
@@ -66,7 +68,7 @@ export const resources = {
         'tts-accent': 'Accent',
         'tts-volume': 'Volume',
         'tts-voicing': 'Voicing',
-        'voice-sample-ja': 'Listen (Japanese)',
+        'voice-sample-ja': 'Listen',
         'warning-laud': 'Intensity noise may occur under certain parameters.',
         'wav-filename': 'WAV Filename',
         'filename-single': 'Single',
@@ -189,7 +191,7 @@ export const resources = {
         'tts-accent': '重音',
         'tts-volume': '音量',
         'tts-voicing': '清浊',
-        'voice-sample-ja': '预听 (日语)',
+        'voice-sample-ja': '预听 (英语)',
         'warning-laud': '在特定参数下，可能会出现强度噪声。',
         'wav-filename': 'WAV 文件名',
         'filename-single': '单个',
@@ -248,7 +250,7 @@ export const resources = {
         'tts-accent': '重音',
         'tts-volume': '音量',
         'tts-voicing': '清濁',
-        'voice-sample-ja': '預聽 (日語)',
+        'voice-sample-ja': '預聽 (英語)',
         'warning-laud': '在特定參數下，可能會出現強度噪音。',
         'wav-filename': 'WAV 檔案名稱',
         'filename-single': '單個',
