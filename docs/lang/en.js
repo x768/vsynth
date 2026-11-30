@@ -1185,8 +1185,9 @@ export class ToSound
     }
 
     constructor(prm) {
-        const v = prm.voiced !== undefined ? 'v' + ((prm.voiced * 10) | 0) : 'v';
+        this.voiced = prm.voicing !== undefined && prm.voicing < 10 ? 'v' + (prm.voicing | 0) : 'v';
 
+        const v = this.voiced;
         this.consonant = {
             p: 'Lv0c 40 v0 20',
             b: 'L' + v + 'c 40',
