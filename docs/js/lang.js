@@ -20,7 +20,7 @@ class SpeechLang
         this.to_phonemic = new mod.ToPhonemic();
         this.ToSound = mod.ToSound;
         this.params = mod.params;
-        if (this.use_dic) {
+        if (this.use_dic && db) {
             this.to_phonemic.load(await db.get_dic(this.tag));
         }
     }

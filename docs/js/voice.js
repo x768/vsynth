@@ -529,7 +529,7 @@ class ConfigPage
                 if (res.ok) {
                     const src = await res.text();
                     if (!speech_lang.is_loaded()) {
-                        await speech_lang.load();
+                        await speech_lang.load(null);
                     }
                     const dic = parse_dictionary(src);
                     await db.set_dic(lang, dic);
