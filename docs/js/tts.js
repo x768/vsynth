@@ -381,7 +381,7 @@ export class TtsPage
                 for (const pj of list) {
                     if (pj.name === f) {
                         this.#set_filename(f);
-                        this.#load_json_object(pj.value);
+                        await this.#load_json_object(pj.value);
                         this.clear_undo();
                         break;
                     }
@@ -919,13 +919,17 @@ export class TtsPage
         }
         return this.voices[0];
     }
-    #load_json_object(obj) {
+    async #load_json_object(obj) {
         for (const it of this.items) {
             it.elem.remove();
         }
         this.items = [];
         if (obj) {
             for (const it of obj.items) {
+                const ln = speech_langs[it.lang];
+                if (!ln.is_loaded()) {
+                    await ln.load(this.db);
+                }
                 this.#add_item(new TtsItem(this.#find_voice_by_name(it.voice), it));
             }
         }

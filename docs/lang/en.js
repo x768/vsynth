@@ -1347,6 +1347,6 @@ export class ToSound
             syl.fix();
             ret.push(syl);
         }
-        return ret;
+        return ret.map(m => m.toString());
     }
 }
