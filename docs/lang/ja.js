@@ -1108,7 +1108,7 @@ export class ToSound
             i: (prm.i ?? 'f') + v,
             u: (prm.u ?? 'f3L3') + v,
             e: (prm.e ?? 'fo5') + v,
-            o: (prm.o ?? 'o5L7') + v,
+            o: (prm.o ?? 'o5L') + v,
         };
         for (const k of 'aiueo') {
             const vwl = this.vowel[k];

@@ -34,7 +34,7 @@ class Voice
     constructor(voice) {
         // cols: freq, height, left, right
         const u = [
-            120,18,168,107,
+            120,35,168,107,
             336,70,112,112,
             1880,70,148,120,
             2460,56,120,120,
@@ -52,8 +52,8 @@ class Voice
             6816,15,0,0,
         ];
         const ao = [
-            240,39,205,245,
-            814,68,160,150,
+            240,30,205,245,
+            814,55,160,150,
             874,75,141,118,
             2586,51,120,120,
             3340,50,120,120,
@@ -136,7 +136,7 @@ class Voice
             Voice.#append(tmp, this.y1, this.yx, fmt.o, fmt.f);
         }
 
-        const rnd = fmt.L * (0.6 - fmt.f * 0.2);
+        const rnd = fmt.L * 0.4;
         if (rnd > 0) {
             // F2 freq
             tmp[2 * 4] *= 1 - rnd;

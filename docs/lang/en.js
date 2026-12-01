@@ -1239,7 +1239,7 @@ export class ToSound
             sh: 'F7r2v0c5s 50 ! 30',
             zh: 'F7r2' + v + 'c3s 70 ! 10',
             ch: 'F7r2v0c 20 r2c5 70 ! 10',
-            jh: 'F7r2' + v + 'c 10 r2c3 50 ! 10',
+            jh: 'F7r2' + v + 'c 10 r2c3 70 ! 10',
             th: 'Fv0c5 70 ! 10 c0 10',
             dh: 'F' + v + 'c4 60 ! 10 c0 10',
 
