@@ -180,7 +180,7 @@ class VoicesPage
             this.#update_profile(item, idx);
         });
         this.item_append.addEventListener('click', () => {
-            this.create_new_voice();
+            this.copy_voice();
         });
 
         document.getElementById('voice-sample-ja').addEventListener('click', e => {
@@ -230,14 +230,11 @@ class VoicesPage
         this.#select_profile(this.selected_voice);
     }
     /**
-     * Append a default male voice below the last line.
+     * Copy from the selected voice below the last line.
      */
-    create_new_voice() {
-        const voice = {
-            icon: VoicesPage.#create_default_icon(this.voice_icon),
-            ...VoiceSynth.default_voice()
-        };
-        voice.name = this.#get_safe_name('Untitled', null);
+    copy_voice() {
+        const voice = { ...this.selected_voice };
+        voice.name = this.#get_safe_name(voice.name, null);
         this.voices.push(voice);
         this.#append(voice);
         this.#select_profile(voice);
@@ -249,12 +246,21 @@ class VoicesPage
      * @returns {Promise<void>}
      */
     async delete_item(idx) {
-        if (this.voices.length === 1) return;
         if (!await this.dialog.show_confirm(this.lang.res['confirm-delete-voice'].replace('{0}', this.voices[idx].name))) return;
 
         const item = this.list.childNodes[idx];
         const voice = this.voices.splice(idx, 1)[0];
         item.remove();
+        if (this.voices.length === 0) {
+            // default voice
+            const v = {
+                icon: VoicesPage.#create_default_icon(this.voice_icon),
+                name: 'default',
+                ...VoiceSynth.default_voice()
+            };
+            this.voices.push(v);
+            this.#append(v);
+        }
         this.#renumber();
         if (voice === this.selected_voice) {
             this.selected_voice = null;
