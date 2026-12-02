@@ -149,9 +149,9 @@ class Voice
         const lat = fmt.a;
         if (lat > 0) {
             // F2 freq
-            tmp[2 * 4] *= (1 - lat * 0.4);
+            tmp[2 * 4] *= (1 - lat * 0.5);
             for (let i = 3; i < N_PEAKS; i++) {
-                tmp[i * 4] *= (1 + lat * 0.15);
+                tmp[i * 4] *= (1 + lat * 0.08);
             }
         }
         const stp = fmt.c;
