@@ -375,7 +375,7 @@ button:not(:disabled):hover {
 }
 .note-tone {
     stroke: none;
-    fill: var(--fg-color);
+    fill: var(--selected-color);
 }
 .note-chunk {
     stroke: none;

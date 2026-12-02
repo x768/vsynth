@@ -371,6 +371,6 @@ export class SpeechNote
             d.push('L' + (x | 0) + ',' + ((y + v * 10) | 0));
         }
         d.push('z');
-        svg.appendChild(SpeechNote.#svg('path', {'class':'note-tone', d:d.join(' ')}));
+        svg.insertBefore(SpeechNote.#svg('path', {'class':'note-tone', d:d.join(' ')}), svg.firstChild);
     }
 }
