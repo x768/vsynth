@@ -3,7 +3,7 @@ import { SAMPLING_RATE, VoiceSynth } from './vsynth.js';
 /**
  * 
  * @param {string} src 
- * @returns {[object[], object[]]}
+ * @returns {[{s:string, d:string}[], {w:string, k:string, v:string[]}[]]}
  */
 export function parse_dictionary(src)
 {
@@ -35,9 +35,9 @@ export function parse_dictionary(src)
 export class Compressor
 {
     /**
-     * 
+     * Amplify the sound, then cap its maximum amplitude.
      * @param {number} gain 
-     * @param {number} limit 
+     * @param {number} limit 0 ... 1
      */
     constructor(gain, limit) {
         this.gain = gain;
@@ -65,8 +65,7 @@ export class Compressor
 export class WavFile
 {
     /**
-     * 
-     * @param {number} sample_rate 
+     * Creates WAV audio
      * @param {number} gain 
      * @param {number} limit 0 ... 1
      */
@@ -88,7 +87,7 @@ export class WavFile
         }
     }
     /**
-     * Creates a WAV file as a buffer
+     * Creates a WAV file as a Blob
      * @param {(Float32Array|VoiceSynth)[]} list 
      * @returns {Uint8Array} WAV file buffer
      */
