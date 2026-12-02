@@ -19,7 +19,7 @@ Works with the PC versions of Chrome and Firefox.
 
 ### Set up an HTTP server locally
 
-例
+example
 
 ```sh
 $ cd docs
