@@ -13,7 +13,7 @@ const phonemic = to_phonemic.conv(src);
 const pfn = new ja.ToSound({}).conv(phonemic);
 
 const synth = new VoiceSynth(VoiceSynth.default_voice());
-synth.set_pfn(pfn, 480, 4800, 400, 1);
+synth.set_pfn(pfn, ja.PARAMS.speed, 4800, ja.PARAMS.accent, 1);
 
 const wav = new WavFile(1, 1);
 writeFileSync('ohayou.wav', wav.create([synth]));
