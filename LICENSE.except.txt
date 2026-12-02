@@ -1,0 +1,3 @@
+Note: Except where otherwise noted in subdirectories
+(such as `docs/files/LICENSE.*` for files under `docs/files/`),
+the contents of this repository are licensed under the GNU General Public License version 3 (GPLv3).
