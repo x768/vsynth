@@ -436,6 +436,289 @@ class FloatBuffer
     }
 }
 
+export class PfnParser
+{
+    static #parse_frac(src) {
+        if (src === '') {
+            return 1;
+        } else {
+            let f = (src.charCodeAt(0) - 0x30) * 0.1;
+            if (src.length > 1) {
+                f += (src.charCodeAt(1) - 0x30) * 0.01;
+            }
+            return f;
+        }
+    }
+
+    /**
+     * 
+     * @param {string[]} src_list 
+     * @param {string[]?} errList error message if error occured or null
+     * @returns {{cmd:string, fwd:number, off:number, val:object, len:number?, head:number?, tail:number?}[]}
+     */
+    static parse(src_list, errList) {
+        const millisec_t = SAMPLING_RATE / 1000;
+        const ret = [];
+        const fmt = {};
+
+        for (const k of fmt_keys) {
+            fmt[k] = 0;
+        }
+        let prev_v = 0;
+        let first = true;
+        let stress = [];
+
+        for (const src of src_list) {
+            let fwd = 0;
+            let off = 0;
+            let chunk = null;
+            let head = true;
+            let has_coda = false;
+            let err = null;
+
+            for (const seg of (src + ' |').split(' ')) {
+                if (chunk === null) {
+                    chunk = {cmd:'chunk', fwd:0, off:0, val:seg.length > 0 ? seg : null, len:1, head:0, tail:0};
+                    ret.push(chunk);
+                    if (first) {
+                        ret.push({cmd: 'A', fwd:0, off:0, val:0});
+                    }
+                    continue;
+                }
+
+                if (seg.length === 0) continue;
+                const ch = seg[0];
+                if (ch === '=') {
+                    chunk.len = Number.parseFloat(seg.substring(1));
+                } else if (seg === '*') {
+                    stress.push(ret.indexOf(chunk));
+                } else if (seg === '$') {
+                    has_coda = true;
+                    fwd = 1;
+                    off = 0;
+                } else if (ch === '%') {
+                    if (has_coda) err = 'dangling $';
+                    if (head && fwd === 0) {
+                        chunk.head = off;
+                    }
+                    fwd = PfnParser.#parse_frac(seg.substring(1));
+                    off = 0;
+                } else if (ch >= '0' && ch <= '9') {
+                    off += Number.parseInt(seg) * millisec_t;
+                } else if (seg === '|') {
+                    if (has_coda) {
+                        if (head) chunk.tail = off;
+                        has_coda = false;
+                    }
+                    ret.push({cmd:'bound', fwd:0, off:0});
+                    fwd = 0;
+                    off = 0;
+                    head = false;
+                } else if (seg === '.') {
+                    ret.push({cmd:'A', fwd:0, off:0, val:0});
+                    ret.push({cmd:'A', fwd:1, off:0, val:0});
+                    PfnParser.#adjust_stress(ret, stress);
+                    if (stress.length > 0) {
+                        stress = [];
+                    }
+                } else if (seg === '!') {
+                    ret.push({cmd:'v', fwd:fwd, off:off, val:prev_v});
+                    ret.push({cmd:'fmt', fwd:fwd, off:off, val:{...fmt}});
+                } else {
+                    let fmt_exist = false;
+                    let articulation = false;
+
+                    for (const m of seg.matchAll(/(\w)(\d*)/g)) {
+                        let cmd = m[1];
+                        let val;
+                        switch (cmd) {
+                        case 'P':
+                            val = Number.parseInt(m[2]);
+                            break;
+                        case 'F':
+                            cmd = 'f';
+                            val = 1 + PfnParser.#parse_frac(m[2]);
+                            break;
+                        case 'g':
+                            cmd = 'v';
+                            val = 1 + PfnParser.#parse_frac(m[2]);
+                            break;
+                        default:
+                            val = PfnParser.#parse_frac(m[2]);
+                            break;
+                        }
+                        if (fmt_keys.indexOf(cmd) >= 0) {
+                            fmt_exist = true;
+                            if (!articulation && 'feo'.indexOf(cmd) >= 0) {
+                                for (const k of fmt_keys) {
+                                    fmt[k] = 0;
+                                }
+                                articulation = true;
+                            }
+                            fmt[cmd] = val;
+                            if (cmd === 'f') {
+                                fmt.e = val;
+                            }
+                        } else if ("APpv".indexOf(cmd) >= 0) {
+                            ret.push({cmd:cmd, fwd:fwd, off:off, val: val});
+                            if (cmd === 'v') prev_v = val;
+                        } else {
+                            err = 'unknown cmd: ' + cmd;
+                        }
+                    }
+                    if (fmt_exist) {
+                        ret.push({cmd:'fmt', fwd:fwd, off:off, val:{...fmt}});
+                    }
+                }
+            }
+            first = false;
+            if (errList) errList.push(err);
+        }
+        ret.push({cmd:'chunk', fwd:0, off:0, val:null, head:0, tail:0});
+        return ret;
+    }
+
+    static #adjust_stress(ret, stress) {
+        if (stress.length < 3) return;
+        let n = 0;
+        let length = 0;
+
+        for (let i = 0; i < stress.length - 1; i++) {
+            const begin = stress[i];
+            const end = stress[i + 1];
+            for (let j = begin + 1; j < end; j++) {
+                if (ret[j].cmd === 'chunk') {
+                    length += ret[j].len;
+                }
+            }
+            if (length > 0) n++;
+        }
+        if (n < 2) return;
+        const span = length / n + 1.5;
+
+        for (let i = 0; i < stress.length - 1; i++) {
+            const begin = stress[i];
+            const end = stress[i + 1];
+            let len = 0;
+            for (let j = begin + 1; j < end; j++) {
+                if (ret[j].cmd === 'chunk') {
+                    len += ret[j].len;
+                }
+            }
+            if (len > 0) {
+                const r = span / (len + 1.5);
+                for (let j = begin + 1; j < end; j++) {
+                    if (ret[j].cmd === 'chunk') {
+                        ret[j].len *= r;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * 
+     * @param {{cmd:string, fwd:number, off:number, val:object, len:number?}[]} cmdlist 
+     * @param {number} init_ticks 
+     * @param {number} chunk_len ticks per chunk
+     * @param {number} volume 0 ... 1
+     * @param {number} pitch in cents
+     * @param {number} accent in cents
+     * @returns {{cmd:string, ticks:number, len:number, val:object}[]}
+     */
+    static build(cmdlist, init_ticks, chunk_len, volume, pitch, accent) {
+        const min_core_len = SAMPLING_RATE * 0.02;
+        const ret = [];
+        const prev = {};
+        for (let k of p_keys) prev[k] = -1;
+        prev.fmt = -1;
+
+        let ck = null;
+        let chunk = null;
+        let total_ticks = init_ticks;
+        let last_ticks = init_ticks;
+        let offset = 0;
+        let nucles = chunk_len;
+        let adjust_r = 1;
+
+        for (const c of cmdlist) {
+            if (c.cmd === 'chunk') {
+                if (ck !== null) {
+                    total_ticks += (ck.len * chunk_len) | 0;
+                }
+                ck = c;
+                if (chunk !== null) {
+                    chunk.len = total_ticks - chunk.ticks;
+                }
+
+                nucles = ck.len * chunk_len - ck.head - ck.tail;
+                if (nucles < min_core_len) {
+                    nucles = min_core_len;
+                    adjust_r = (ck.len * chunk_len - min_core_len) / (ck.head + ck.tail);
+                    if (adjust_r < 0.5) {
+                        adjust_r = 0.5;
+                        ck.len = ((ck.head + ck.tail) / 2 + min_core_len) / chunk_len;
+                        nucles = ck.len * chunk_len - (ck.head - ck.tail) * adjust_r;
+                    }
+                }
+                offset = ck.head * adjust_r;
+
+                chunk = {cmd:'chunk', ticks:total_ticks, len:0, val:c.val ?? ''};
+                ret.push(chunk);
+                continue;
+            } else if (c.cmd === 'bound') {
+                offset = 0;
+                nucles = ck.len * chunk_len;
+                adjust_r = 1;
+                continue;
+            }
+            const t2 = c.fwd === 0 ? 0 : offset + c.fwd * nucles;
+            const ticks = total_ticks + ((t2 + c.off * adjust_r) | 0);
+            let cmd = c.cmd;
+            let val = c.val;
+            if (cmd === 'p') {
+                cmd = 'P';
+                val = (pitch + c.val * accent) | 0;
+            }
+            if (cmd === 'fmt') {
+                const pre = prev.fmt;
+                const t2 = pre >= 0 ? pre : last_ticks;
+                const len = pre >= 0 ? ticks - t2 : 0;
+                if (t2 >= 0) ret.push({cmd:'fmt', ticks:t2, len:len, val:val});
+                prev.fmt = ticks;
+            } else if (cmd === 'A') {
+                const pre = prev.A;
+                const t2 = pre >= 0 ? pre : last_ticks;
+                const len = pre >= 0 ? ticks - t2 : 0;
+                if (len > 0 && t2 >= 0) ret.push({cmd:'A', ticks:t2, len:len, val:val * volume});
+                prev.A = ticks;
+                if (val === 0 && pre >= 0) {
+                    for (const k of p_keys) prev[k] = -1;
+                    prev.fmt = -1;
+                    last_ticks = ticks;
+                }
+            } else {
+                const pre = prev[cmd];
+                const t2 = pre >= 0 ? pre : last_ticks;
+                const len = pre >= 0 ? ticks - t2 : 0;
+                if (t2 >= 0) ret.push({cmd:cmd, ticks:t2, len:len, val:val});
+                prev[cmd] = ticks;
+            }
+        }
+        ret.sort(PfnParser.#cmd_compare);
+        return ret;
+    }
+    static #cmd_compare(a, b) {
+        if (a.ticks !== b.ticks) {
+            return a.ticks - b.ticks;
+        } else {
+            const a1 = a.cmd === 'chunk' ? 0 : a.cmd === 'fmt' ? 2 : 1;
+            const b1 = b.cmd === 'chunk' ? 0 : b.cmd === 'fmt' ? 2 : 1;
+            return a1 - b1;
+        }
+    }
+}
+
 export class VoiceSynth
 {
     static pk_shape1 = new Uint8Array([
@@ -574,292 +857,6 @@ export class VoiceSynth
         }
     }
 
-    static #parse_frac(src) {
-        if (src === '') {
-            return 1;
-        } else {
-            let f = (src.charCodeAt(0) - 0x30) * 0.1;
-            if (src.length > 1) {
-                f += (src.charCodeAt(1) - 0x30) * 0.01;
-            }
-            return f;
-        }
-    }
-    static #copy_obj(o) {
-        const p = {};
-        for (const k in o) {
-            p[k] = o[k];
-        }
-        return p;
-    }
-    /**
-     * 
-     * @param {string[]} src_list 
-     * @param {number} pitch in cents
-     * @param {number} accent in cents
-     * @returns {{cmd:string, fwd:number, off:number, val:object, len:number?, head:number?, tail:number?}[]}
-     */
-    static #parse_pfn(src_list, pitch, accent) {
-        const millisec_t = SAMPLING_RATE / 1000;
-        const ret = [];
-        const fmt = {};
-
-        for (const k of fmt_keys) {
-            fmt[k] = 0;
-        }
-        let prev_v = 0;
-        let first = true;
-        let stress = [];
-
-        for (const src of src_list) {
-            let fwd = 0;
-            let off = 0;
-            let tail = -1;
-            let chunk = null;
-            let head = true;
-
-            for (const seg of (src + ' |').split(' ')) {
-                if (chunk === null) {
-                    chunk = {cmd:'chunk', fwd:0, off:0, val:seg.length > 0 ? seg : null, len:1, head:0, tail:0};
-                    ret.push(chunk);
-                    if (first) {
-                        ret.push({cmd: 'A', fwd:0, off:0, val:0});
-                    }
-                    continue;
-                }
-
-                if (seg.length === 0) continue;
-                const ch = seg[0];
-                if (ch === '=') {
-                    chunk.len = Number.parseFloat(seg.substring(1));
-                } else if (seg === '*') {
-                    stress.push(ret.indexOf(chunk));
-                } else if (seg === '$') {
-                    tail = ret.length;
-                    off = 0;
-                } else if (ch === '%') {
-                    if (tail >= 0) throw new Error('dangling $');
-                    if (head && fwd === 0) {
-                        chunk.head = off;
-                    }
-                    fwd = VoiceSynth.#parse_frac(seg.substring(1));
-                    off = 0;
-                } else if (ch >= '0' && ch <= '9') {
-                    off += Number.parseInt(seg) * millisec_t;
-                } else if (seg === '|') {
-                    if (tail >= 0) {
-                        for (let i = tail; i < ret.length; i++) {
-                            ret[i].fwd = 1;
-                            ret[i].off -= off;
-                        }
-                        if (head) chunk.tail = off;
-                        tail = -1;
-                    }
-                    ret.push({cmd:'bound', fwd:0, off:0});
-                    fwd = 0;
-                    off = 0;
-                    head = false;
-                } else if (seg === '.') {
-                    ret.push({cmd:'A', fwd:0, off:0, val:0});
-                    ret.push({cmd:'A', fwd:1, off:0, val:0});
-                    VoiceSynth.#adjust_stress(ret, stress);
-                    if (stress.length > 0) {
-                        stress = [];
-                    }
-                } else if (seg === '!') {
-                    ret.push({cmd:'v', fwd:fwd, off:off, val:prev_v});
-                    ret.push({cmd:'fmt', fwd:fwd, off:off, val: VoiceSynth.#copy_obj(fmt)});
-                } else {
-                    let fmt_exist = false;
-                    let articulation = false;
-
-                    for (const m of seg.matchAll(/(\w)(\d*)/g)) {
-                        let cmd = m[1];
-                        let val;
-                        switch (cmd) {
-                        case 'P':
-                            val = Number.parseInt(m[2]);
-                            break;
-                        case 'p':
-                            val = (pitch + VoiceSynth.#parse_frac(m[2]) * accent) | 0;
-                            cmd = 'P';
-                            break;
-                        case 'F':
-                            cmd = 'f';
-                            val = 1 + VoiceSynth.#parse_frac(m[2]);
-                            break;
-                        case 'g':
-                            cmd = 'v';
-                            val = 1 + VoiceSynth.#parse_frac(m[2]);
-                            break;
-                        default:
-                            val = VoiceSynth.#parse_frac(m[2]);
-                            break;
-                        }
-                        if (fmt_keys.indexOf(cmd) >= 0) {
-                            fmt_exist = true;
-                            if (!articulation && 'feo'.indexOf(cmd) >= 0) {
-                                for (const k of fmt_keys) {
-                                    fmt[k] = 0;
-                                }
-                                articulation = true;
-                            }
-                            fmt[cmd] = val;
-                            if (cmd === 'f') {
-                                fmt.e = val;
-                            }
-                        } else if (p_keys.indexOf(cmd) >= 0) {
-                            ret.push({cmd:cmd, fwd:fwd, off:off, val: val});
-                            if (cmd === 'v') prev_v = val;
-                        } else {
-                            throw new Error('unknown cmd: ' + cmd);
-                        }
-                    }
-                    if (fmt_exist) {
-                        ret.push({cmd:'fmt', fwd:fwd, off:off, val: VoiceSynth.#copy_obj(fmt)});
-                    }
-                }
-            }
-            first = false;
-            if (tail >= 0) throw new Error('dangling $');
-        }
-        ret.push({cmd:'chunk', fwd:0, off:0, val:null, head:0, tail:0});
-        return ret;
-    }
-
-    static #adjust_stress(ret, stress) {
-        if (stress.length < 3) return;
-        let n = 0;
-        let length = 0;
-
-        for (let i = 0; i < stress.length - 1; i++) {
-            const begin = stress[i];
-            const end = stress[i + 1];
-            for (let j = begin + 1; j < end; j++) {
-                if (ret[j].cmd === 'chunk') {
-                    length += ret[j].len;
-                }
-            }
-            if (length > 0) n++;
-        }
-        if (n < 2) return;
-        const span = length / n + 1.5;
-
-        for (let i = 0; i < stress.length - 1; i++) {
-            const begin = stress[i];
-            const end = stress[i + 1];
-            let len = 0;
-            for (let j = begin + 1; j < end; j++) {
-                if (ret[j].cmd === 'chunk') {
-                    len += ret[j].len;
-                }
-            }
-            if (len > 0) {
-                const r = span / (len + 1.5);
-                for (let j = begin + 1; j < end; j++) {
-                    if (ret[j].cmd === 'chunk') {
-                        ret[j].len *= r;
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * 
-     * @param {{cmd:string, fwd:number, off:number, val:object, len:number?, head:number?, tail:number?, stress:boolean?}[]} cmd 
-     * @param {number} ut ticks per chunk
-     * @param {number} init_ticks 
-     * @param {number} volume 0 ... 1
-     * @returns {{cmd:string, ticks:number, len:number, val:object}[]}
-     */
-    static #calc_ticks(cmd, ut, init_ticks, volume) {
-        const min_core_len = SAMPLING_RATE * 0.02;
-        const ret = [];
-        const prev = {};
-        for (let k of p_keys) prev[k] = -1;
-        prev.fmt = -1;
-
-        let ck = null;
-        let chunk = null;
-        let total_ticks = init_ticks;
-        let last_ticks = init_ticks;
-        let offset = 0;
-        let core_len = ut;
-        let adjust_r = 1;
-
-        for (const c of cmd) {
-            if (c.cmd === 'chunk') {
-                if (ck !== null) {
-                    total_ticks += (ck.len * ut) | 0;
-                }
-                ck = c;
-                if (chunk !== null) {
-                    chunk.len = total_ticks - chunk.ticks;
-                }
-
-                core_len = ck.len * ut - ck.head - ck.tail;
-                if (core_len < min_core_len) {
-                    core_len = min_core_len;
-                    adjust_r = (ck.len * ut - min_core_len) / (ck.head + ck.tail);
-                    if (adjust_r < 0.5) {
-                        adjust_r = 0.5;
-                        ck.len = ((ck.head + ck.tail) / 2 + min_core_len) / ut;
-                        core_len = ck.len * ut - (ck.head - ck.tail) * adjust_r;
-                    }
-                }
-                offset = ck.head * adjust_r;
-
-                chunk = {cmd:'chunk', ticks:total_ticks, len:0, val:c.val ?? ''};
-                ret.push(chunk);
-                continue;
-            } else if (c.cmd === 'bound') {
-                offset = 0;
-                core_len = ck.len * ut;
-                adjust_r = 1;
-                continue;
-            }
-            const t2 = c.fwd === 0 ? 0 : c.fwd === 1 ? ck.len * ut : offset + c.fwd * core_len;
-            const ticks = total_ticks + ((t2 + c.off * adjust_r) | 0);
-            if (c.cmd === 'fmt') {
-                const pre = prev.fmt;
-                const t2 = pre >= 0 ? pre : last_ticks;
-                const len = pre >= 0 ? ticks - t2 : 0;
-                if (t2 >= 0) ret.push({cmd:'fmt', ticks:t2, len:len, val:c.val});
-                prev.fmt = ticks;
-            } else if (c.cmd === 'A') {
-                const pre = prev.A;
-                const t2 = pre >= 0 ? pre : last_ticks;
-                const len = pre >= 0 ? ticks - t2 : 0;
-                if (len > 0 && t2 >= 0) ret.push({cmd:'A', ticks:t2, len:len, val:c.val * volume});
-                prev.A = ticks;
-                if (c.val === 0 && pre >= 0) {
-                    for (const k of p_keys) prev[k] = -1;
-                    prev.fmt = -1;
-                    last_ticks = ticks;
-                }
-            } else {
-                const k = c.cmd;
-                const pre = prev[k];
-                const t2 = pre >= 0 ? pre : last_ticks;
-                const len = pre >= 0 ? ticks - t2 : 0;
-                if (t2 >= 0) ret.push({cmd:k, ticks:t2, len:len, val:c.val});
-                prev[k] = ticks;
-            }
-        }
-        ret.sort(VoiceSynth.#cmd_compare);
-        return ret;
-    }
-    static #cmd_compare(a, b) {
-        if (a.ticks !== b.ticks) {
-            return a.ticks - b.ticks;
-        } else {
-            const a1 = a.cmd === 'chunk' ? 0 : a.cmd === 'fmt' ? 2 : 1;
-            const b1 = b.cmd === 'chunk' ? 0 : b.cmd === 'fmt' ? 2 : 1;
-            return a1 - b1;
-        }
-    }
-
     /**
      * Returns default male voice.
      * @returns {object} voice profile
@@ -933,9 +930,9 @@ export class VoiceSynth
         this.prm.P.set(0, pitch);
         this.current_pitch = this.#get_current_pitch();
 
-        const cmd = VoiceSynth.#parse_pfn(src, pitch, accent);
-        const ut = SAMPLING_RATE * 60 / speed;
-        const cmd2 = VoiceSynth.#calc_ticks(cmd, ut, this.cmd_list.at(-1).ticks, Math.sqrt(volume));
+        const cmd = PfnParser.parse(src, null);
+        const chunk_len = SAMPLING_RATE * 60 / speed;
+        const cmd2 = PfnParser.build(cmd, this.cmd_list.at(-1).ticks, chunk_len, Math.sqrt(volume), pitch, accent);
         if (this.cmd_list.length === 1) {
             this.cmd_list = cmd2;
         } else {
