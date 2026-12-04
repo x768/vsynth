@@ -26,7 +26,7 @@ body {
 }
 table {
     border-collapse: collapse;
-    margin: 16px 8px;
+    margin: 8px 8px;
 }
 th {
     font-weight: normal;
@@ -47,10 +47,6 @@ a {
 }
 a:hover {
     text-decoration: underline;
-}
-select {
-    background: var(--bg-color);
-    color: var(--fg-color);
 }
 .ipa {
     font-size: 150%;
@@ -80,9 +76,12 @@ select {
 #vowel-opt {
     margin: 4px 10px;
 }
+.language {
+    text-align: end;
+}
 #language {
     font-size: 100%;
-    margin: 14px 8px;
+    margin: 4px 8px 14px 8px;
 }
 #flow {
     display: flex;
