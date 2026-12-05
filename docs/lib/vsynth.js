@@ -964,14 +964,14 @@ export class VoiceSynth
 
     /**
      * 
-     * @returns {number} total chunk count.
+     * @returns {object[]} every chunks.
      */
-    get_chunk_count() {
-        let count = 0;
+    get_chunk_list() {
+        const ret = [];
         for (const c of this.cmd_list) {
-            if (c.cmd === 'chunk') count++;
+            if (c.cmd === 'chunk') ret.push(c);
         }
-        return count - 1;
+        return ret;
     }
 
     /**

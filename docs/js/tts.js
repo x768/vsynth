@@ -1,4 +1,4 @@
-import { PfnParser, VoiceSynth } from '../lib/vsynth.js';
+import { PfnParser, SAMPLING_RATE, VoiceSynth } from '../lib/vsynth.js';
 import { WavFile } from '../lib/misc.js';
 import { SpeechNote } from './note.js';
 import { speech_langs } from './lang.js';
@@ -170,6 +170,7 @@ export class TtsPage
         this.stop_mark = document.getElementById('tts-stop-mark');
         this.pfn_edit = document.getElementById('tts-pfn-edit');
         this.pfn_update_button = document.getElementById('tts-pfn-update');
+        this.note_svg = document.getElementById('tts-note-svg');
         this.item_append = document.getElementById('tts-item-add');
         this.parameter = document.getElementById('tts-parameter');
         this.voice_select = document.getElementById('tts-voice-select');
@@ -181,6 +182,7 @@ export class TtsPage
         this.editing_item = null;
         this.selecting_item = null;
         this.selected_pfn = -1;
+        this.svg_chunk_list = [];
         this.undo_list = [];
         this.undo_cursor = 0;
         this.saved_pos = 0;
@@ -267,6 +269,22 @@ export class TtsPage
                 item.pfn[this.selected_pfn] = this.pfn_edit.value;
                 this.#set_note_main([item], true);
             }
+        });
+        this.note_svg.addEventListener('click', e => {
+            if (this.selecting_item === null || this.player.is_playing) return;
+            const t = e.target.closest('rect');
+            if (t === null) return;
+
+            this.selected_pfn = -1;
+            for (const c2 of this.svg_chunk_list) {
+                if (c2 === t && !c2.classList.contains('note-chunk-selected')) {
+                    c2.classList.add('note-chunk-selected');
+                    this.selected_pfn = Number.parseInt(t.dataset.i);
+                } else {
+                    c2.classList.remove('note-chunk-selected');
+                }
+            }
+            this.#update_pfn_edit();
         });
         document.getElementById('tts-parameter-synth').addEventListener('change', () => {
             const item = this.selecting_item;
@@ -362,10 +380,10 @@ export class TtsPage
             }
         });
         this.play_button.addEventListener('click', () => {
-            if (this.is_playing) {
+            if (this.player.is_playing) {
                 this.player.stop();
             } else {
-                this.#play();
+                this.#play_sound();
             }
         });
         this.wavefile_button.addEventListener('click', () => {
@@ -446,7 +464,6 @@ export class TtsPage
         this.#enable_player_buttons();
         this.#update_undo_button();
         this.#set_filename('');
-        this.is_playing = false;
     }
 
     #init_language(speech_lang) {
@@ -699,6 +716,17 @@ export class TtsPage
         }
         this.#set_parameters(this.selecting_item);
     }
+    #update_pfn_edit() {
+        if (this.selected_pfn !== -1) {
+            this.pfn_edit.disabled = false;
+            this.pfn_edit.value = this.selecting_item.pfn[this.selected_pfn];
+            this.pfn_update_button.disabled = false;
+        } else {
+            this.pfn_edit.disabled = true;
+            this.pfn_edit.value = '';
+            this.pfn_update_button.disabled = true;
+        }
+    }
     #set_parameters(item) {
         const b = item !== null;
         this.tts_speed.enable(b);
@@ -761,9 +789,9 @@ export class TtsPage
             list.push({lang:lang.tag, speed:lang.params.speed, pfn});
         }
         const note = new SpeechNote(list, 'p');
-        const chunk = note.draw(document.getElementById('tts-note-svg'));
+        this.svg_chunk_list = note.draw(this.note_svg);
         if (keep) {
-            for (const ch of chunk) {
+            for (const ch of this.svg_chunk_list) {
                 if (this.selected_pfn === Number.parseInt(ch.dataset.i)) {
                     ch.classList.add('note-chunk-selected');
                 }
@@ -773,32 +801,6 @@ export class TtsPage
             this.pfn_edit.disabled = true;
             this.pfn_edit.value = '';
             this.pfn_update_button.disabled = true;
-        }
-
-        for (const ch of chunk) {
-            ch.addEventListener('click', e => {
-                if (this.selecting_item === null) return;
-
-                const t = e.currentTarget;
-                this.selected_pfn = -1;
-                for (const c2 of chunk) {
-                    if (c2 === t && !c2.classList.contains('note-chunk-selected')) {
-                        c2.classList.add('note-chunk-selected');
-                        this.selected_pfn = Number.parseInt(t.dataset.i);
-                    } else {
-                        c2.classList.remove('note-chunk-selected');
-                    }
-                }
-                if (this.selected_pfn !== -1) {
-                    this.pfn_edit.disabled = false;
-                    this.pfn_edit.value = this.selecting_item.pfn[this.selected_pfn];
-                    this.pfn_update_button.disabled = false;
-                } else {
-                    this.pfn_edit.disabled = true;
-                    this.pfn_edit.value = '';
-                    this.pfn_update_button.disabled = true;
-                }
-            });
         }
     }
     #get_lang_params() {
@@ -848,26 +850,64 @@ export class TtsPage
             this.voice_select.appendChild(v_item);
         }
     }
-    #play() {
+    #play_sound() {
         const sel_items = this.get_selected_contain_items();
         if (sel_items.length === 0) return;
 
         this.play_mark.style.display = 'none';
         this.stop_mark.style.display = '';
-        this.is_playing = true;
+        for (const c2 of this.svg_chunk_list) {
+            c2.classList.remove('note-chunk-selected');
+        }
+        this.selected_pfn = -1;
+        this.#update_pfn_edit();
+
+        const last_chunks = [];
+        const scroll_area = document.getElementById('tts-note');
+        let stopped = false;
+        let next_time = 0;
+        let i_pfn = -1;
+        function set_chunk_hilight(self) {
+            if (i_pfn >= 0 && i_pfn < self.svg_chunk_list.length) {
+                self.svg_chunk_list[i_pfn].classList.remove('note-chunk-selected');
+            }
+            const c = last_chunks.shift();
+            if (c && !stopped) {
+                i_pfn++;
+                const rc = self.svg_chunk_list[i_pfn];
+                rc.classList.add('note-chunk-selected');
+                const left = rc.x.baseVal.value
+                if (scroll_area.scrollLeft < left - scroll_area.clientWidth * 2 / 3) {
+                    scroll_area.scrollLeft = left;
+                }
+                next_time += c.len / SAMPLING_RATE;
+                window.setTimeout(() => set_chunk_hilight(self), (next_time - self.player.get_current_time()) * 1000)
+            }
+        }
 
         this.player.play_seq(() => {
             const item = sel_items.shift();
             if (!item) return null;
             const synth = new VoiceSynth(item.voice);
             synth.set_pfn(item.pfn, item.speed, item.pitch + 4800, item.accent, item.get_volume_linear());
+            for (const c of synth.get_chunk_list()) {
+                if (c.len > 0) last_chunks.push(c);
+            }
+            if (!this.player.is_playing) {
+                scroll_area.scrollLeft = 0;
+                set_chunk_hilight(this);
+            }
+
             const buf = new Float32Array(synth.get_remaining());
             synth.generate(buf);
             return buf;
         }).then(() => {
+            stopped = true;
             this.play_mark.style.display = '';
             this.stop_mark.style.display = 'none';
-            this.is_playing = false;
+            if (i_pfn >= 0 && i_pfn < this.svg_chunk_list.length) {
+                this.svg_chunk_list[i_pfn].classList.remove('note-chunk-selected');
+            }
         });
     }
     static #create_filename(format, n, item) {

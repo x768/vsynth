@@ -17,12 +17,14 @@ export class WavPlayer
         this.next = null;
         this.start_time = 0;
         this.next_time = 0;
+        this.is_playing = false;
     }
 
-    get_ticks() {
-        if (!this.ctx) this.ctx = new AudioContext();
-        return ((this.ctx.currentTime - this.start_time) * this.sample_rate) | 0;
+    get_current_time() {
+        if (this.source === null) return 0;
+        return this.ctx.currentTime - this.start_time;
     }
+
     /**
      * 
      * @param {Float32Array} src audio buffer
@@ -35,14 +37,17 @@ export class WavPlayer
         await this.ctx.suspend();
         this.source = this.#new_src(src, () => {
             this.source = null;
+            this.is_playing = false;
             resolve();
         });
         this.start_time = this.ctx.currentTime;
         await this.ctx.resume();
         this.source.start();
+        this.is_playing = true;
 
         return await promise;
     }
+
     /**
      * 
      * @param {() => Float32Array} on_request returns next audio buffer or null if it terminates.
@@ -66,6 +71,7 @@ export class WavPlayer
 
         await this.ctx.resume();
         this.source.start();
+        this.is_playing = true;
         if (this.next) {
             this.next.start(this.next_time);
             this.next_time += src2.length / this.sample_rate;
@@ -85,10 +91,12 @@ export class WavPlayer
         source.addEventListener('ended', () => on_ended());
         return source;
     }
+
     #next_buf(on_request, resolve) {
         const src = on_request();
         this.source = this.next;
         if (!this.source) {
+            this.is_playing = false;
             resolve();
         } else if (src && src.length > 0) {
             this.next = this.#new_src(src, () => this.#next_buf(on_request, resolve));

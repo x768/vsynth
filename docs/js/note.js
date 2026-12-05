@@ -40,6 +40,7 @@ export class SpeechNote
             let ck_len = 0;
             let fmt = {v:1};
             let prev_p = null;
+            let prev_fmt = null;
             let cur_p = 0;
             let offset = 0;
             let nucles = 0;
@@ -71,12 +72,12 @@ export class SpeechNote
                             fmt.v = c.val;
                         }
                         const vowel = c.off === 0 && c.fwd < 1 && SpeechNote.#is_vowel(fmt);
-                        const prev = fmt_list.length > 0 ? fmt_list.at(-1) : null;
-                        if (prev && prev.pos === pos) {
-                            prev.val = fmt;
-                            prev.vowel = vowel;
-                        } else if (!prev || prev.vowel !== vowel || !SpeechNote.#eq(fmt, prev.val)) {
-                            fmt_list.push({pos:pos, val:fmt, vowel:vowel});
+                        if (prev_fmt && prev_fmt.pos === pos) {
+                            prev_fmt.val = fmt;
+                            prev_fmt.vowel = vowel;
+                        } else if (!prev_fmt || prev_fmt.vowel !== vowel || !SpeechNote.#eq(fmt, prev_fmt.val)) {
+                            prev_fmt = {pos:pos, val:fmt, vowel:vowel};
+                            fmt_list.push(prev_fmt);
                         }
                     } else {
                         if (c.cmd === 'A') {
@@ -84,6 +85,7 @@ export class SpeechNote
                                 if (p_sublist.at(-1).pos !== pos) p_sublist.push({pos:pos, val:cur_p});
                                 if (p_sublist.length >= 2) this.p_list.push(p_sublist);
                                 if (p_sublist.length > 0) p_sublist = [];
+                                prev_fmt = null;
                             } else if (c.term === 0) {
                                 prev_p = {pos:pos, val:0};
                                 p_sublist.push(prev_p);
@@ -210,7 +212,11 @@ export class SpeechNote
             } else if (fmt.c > 0.2) {
                 c = fmt.v >= 0.5 ? (r ? 'ʐ' : 'z') : (r ? 'ʂ' : 's');
             } else {
-                c = r ? 'ɻ' : 'ɹ';
+                if (fmt.a >= 0.5) {
+                    c = r ? 'ɭ' : 'l';
+                } else {
+                    c = r ? 'ɻ' : 'ɹ';
+                }
                 if (fmt.v < 0.3) c += "\u0325";
             }
         } else if (fmt.f > 0.5) { // pal
@@ -222,7 +228,7 @@ export class SpeechNote
             } else if (fmt.c > 0.2) {
                 c = fmt.v >= 0.5 ? 'ʝ' : 'ç';
             } else {
-                c = 'j';
+                c = fmt.a >= 0.5 ? 'ʎ' : 'j';
                 if (fmt.v < 0.3) c += "\u0325";
             }
         } else if (fmt.o < 0.5) { // vel
@@ -234,7 +240,7 @@ export class SpeechNote
             } else if (fmt.c > 0.2) {
                 c = fmt.v >= 0.5 ? 'ɣ' : 'x';
             } else {
-                c = 'ɰ';
+                c = fmt.a >= 0.5 ? 'ʟ' : 'ɰ';
                 if (fmt.v < 0.3) c += "\u0325";
             }
             if (fmt.e > 0.5) {
@@ -336,13 +342,13 @@ export class SpeechNote
         }
         for (const ipa of this.ipa_list) {
             const x = ipa.pos * SpeechNote.SCALE + SpeechNote.MARGIN;
-            svg.appendChild(SpeechNote.#svg('text', {x:(x | 0), y:180}, ipa.val));
+            svg.appendChild(SpeechNote.#svg('text', {x:(x | 0), y:180, 'class':'ipa'}, ipa.val));
         }
     }
 
     #set_tone_curve(svg) {
         const HEIGHT = 100;
-        const BASE = 160;
+        const BASE = 150;
         const d = [];
 
         for (const sublist of this.p_list) {
