@@ -177,10 +177,10 @@ class Voice
 
         for (let i = 0; i < N_PEAKS; i++) {
             const j = i * 4;
-            f[j] = this.tmp[j] + ((this.freqadd[i] * 256) << 8);
-            f[j + 1] = this.tmp[j + 1];
-            f[j + 2] = this.tmp[j + 2];
-            f[j + 3] = this.tmp[j + 3];
+            f[j] = tmp[j] + ((this.freqadd[i] * 256) << 8);
+            f[j + 1] = tmp[j + 1];
+            f[j + 2] = tmp[j + 2];
+            f[j + 3] = tmp[j + 3];
         }
     }
 }
@@ -472,48 +472,54 @@ export class PfnParser
             let fwd = 0;
             let off = 0;
             let chunk = null;
-            let head = true;
-            let has_coda = false;
+            let head = -1;
+            let coda = false;
             let err = null;
 
             for (const seg of (src + ' |').split(' ')) {
                 if (chunk === null) {
                     chunk = {cmd:'chunk', fwd:0, off:0, val:seg.length > 0 ? seg : null, len:1, head:0, tail:0};
                     ret.push(chunk);
+                    head = ret.length;
                     if (first) {
                         ret.push({cmd: 'A', fwd:0, off:0, val:0});
                     }
                     continue;
                 }
-
                 if (seg.length === 0) continue;
+
                 const ch = seg[0];
                 if (ch === '=') {
                     chunk.len = Number.parseFloat(seg.substring(1));
                 } else if (seg === '*') {
                     stress.push(ret.indexOf(chunk));
                 } else if (seg === '$') {
-                    has_coda = true;
+                    if (head === -1) err = 'cannot place $ here';
+                    coda = true;
                     fwd = 1;
                     off = 0;
                 } else if (ch === '%') {
-                    if (has_coda) err = 'dangling $';
-                    if (head && fwd === 0) {
+                    if (coda) err = 'dangling $';
+                    if (head >= 0) {
+                        for (let i = head; i < ret.length; i++) {
+                            ret[i].off -= off;
+                        }
                         chunk.head = off;
+                        head = -1;
                     }
                     fwd = PfnParser.#parse_frac(seg.substring(1));
                     off = 0;
                 } else if (ch >= '0' && ch <= '9') {
                     off += Number.parseInt(seg) * millisec_t;
                 } else if (seg === '|') {
-                    if (has_coda) {
-                        if (head) chunk.tail = off;
-                        has_coda = false;
+                    if (coda) {
+                        chunk.tail = off;
+                        coda = false;
                     }
                     ret.push({cmd:'bound', fwd:0, off:0});
                     fwd = 0;
                     off = 0;
-                    head = false;
+                    head = -1;
                 } else if (seg === '.') {
                     ret.push({cmd:'A', fwd:0, off:0, val:0});
                     ret.push({cmd:'A', fwd:1, off:0, val:0});
@@ -528,23 +534,24 @@ export class PfnParser
                     let fmt_exist = false;
                     let articulation = false;
 
-                    for (const m of seg.matchAll(/(\w)(\d*)/g)) {
-                        let cmd = m[1];
+                    for (const m of seg.matchAll(/\w\d*/g)) {
+                        let cmd = m[0].substring(0, 1);
+                        const digit = m[0].substring(1);
                         let val;
                         switch (cmd) {
                         case 'P':
-                            val = Number.parseInt(m[2]);
+                            val = Number.parseInt(digit);
                             break;
                         case 'F':
                             cmd = 'f';
-                            val = 1 + PfnParser.#parse_frac(m[2]);
+                            val = 1 + PfnParser.#parse_frac(digit);
                             break;
                         case 'g':
                             cmd = 'v';
-                            val = 1 + PfnParser.#parse_frac(m[2]);
+                            val = 1 + PfnParser.#parse_frac(digit);
                             break;
                         default:
-                            val = PfnParser.#parse_frac(m[2]);
+                            val = PfnParser.#parse_frac(digit);
                             break;
                         }
                         if (fmt_keys.indexOf(cmd) >= 0) {
@@ -627,7 +634,7 @@ export class PfnParser
      * @returns {{cmd:string, ticks:number, len:number, val:object}[]}
      */
     static build(cmdlist, init_ticks, chunk_len, volume, pitch, accent) {
-        const min_core_len = SAMPLING_RATE * 0.02;
+        const min_core_len = SAMPLING_RATE * 0.02; // 20ms
         const ret = [];
         const prev = {};
         for (let k of p_keys) prev[k] = -1;
@@ -672,8 +679,7 @@ export class PfnParser
                 adjust_r = 1;
                 continue;
             }
-            const t2 = c.fwd === 0 ? 0 : offset + c.fwd * nucles;
-            const ticks = total_ticks + ((t2 + c.off * adjust_r) | 0);
+            const ticks = total_ticks + ((offset + c.fwd * nucles + c.off * adjust_r) | 0);
             let cmd = c.cmd;
             let val = c.val;
             if (cmd === 'p') {
