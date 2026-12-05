@@ -1,7 +1,7 @@
 //#dynload _lang_mods['./lang/en.js']
 export const PARAMS = {
     speed: 250,
-    accent: 400,
+    accent: 260,
 };
 
 // Hello everyone.
@@ -1204,8 +1204,8 @@ export class ToSound
             v: 'L' + v + 'c8 50 ! 20',
             s: 'Fv0c5s 40 ! 30',
             z: 'F' + v + 'c4s 40 ! 10',
-            th: 'Fv0c7 20 v0 30',
-            dh: 'F' + v + 'c 40',
+            th: 'Fv0c5 40 c5v0 10',
+            dh: 'F' + v + 'c3 40 c3 10',
             sh: 'F7r2v0c5s 40 ! 30',
             zh: 'F7r2' + v + 'c3s 40 ! 30',
             ch: 'F7r2v0c 20 r2c5 40 r2c5v0 20',
@@ -1283,10 +1283,10 @@ export class ToSound
             aa: 'f0o' + v + ' %7 !',
         };
         this.v_weak = {
-            iy: 'f2o1' + v + ' %7 !',
-            ix: 'f3o2' + v + ' %7 !',
-            ux: 'f7o2L8' + v + ' %7 !',
-            uw: 'f7o2L8' + v + ' %7 !',
+            iy: 'f7o2' + v + ' %7 !',
+            ix: 'f5o2' + v + ' %7 !',
+            ux: 'f5o2L8' + v + ' %7 !',
+            uw: 'f3o2L8' + v + ' %7 !',
             ih: 'f3o2' + v + ' %7 !',
             uh: 'f3o2L8' + v + ' %7 !',
             eh: 'f3o6' + v + ' %7 !',

@@ -678,7 +678,7 @@ export class ToPhonemic
                     b[b.length - 1] = 'k';
                     b.push('u');
                     break;
-                case 'k': case 'g': case 's': case 'z': case 'p': case 'b':
+                case 'k': case 'g': case 's': case 'z': case 'r': case 'p': case 'b': case 'm':
                 case 'ts': case 'kus':
                     b.push('u');
                     break;
