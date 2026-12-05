@@ -1200,7 +1200,7 @@ export class ToSound
             g: 'o2' + v + 'c 40',
             q: 'g 40 g 30',
 
-            f: 'L7v0c5 50 ! 10 v0 10',
+            f: 'Lv0c5 50 ! 10 v0 10',
             v: 'L' + v + 'c8 50 ! 20',
             s: 'Fv0c5s 40 ! 30',
             z: 'F' + v + 'c4s 40 ! 10',
@@ -1232,7 +1232,7 @@ export class ToSound
             g: 'o2' + v + 'c8 60 ! 10',
             q: 'g 60',
 
-            f: 'L7v0c5 50 ! 10 v0',
+            f: 'Lv0c5 50 ! 10 v0',
             v: 'L' + v + 'c8 50 ! 10',
             s: 'Fv0c5s 60 ! 10',
             z: 'F' + v + 'c4s 40 ! 10',
