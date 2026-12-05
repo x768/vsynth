@@ -1,4 +1,4 @@
-import { VoiceSynth } from '../lib/vsynth.js';
+import { PfnParser, VoiceSynth } from '../lib/vsynth.js';
 import { WavFile } from '../lib/misc.js';
 import { SpeechNote } from './note.js';
 import { speech_langs } from './lang.js';
@@ -245,7 +245,7 @@ export class TtsPage
                 this.push_undo({type:'text', i:item.get_index(), v:item.to_json_object()});
                 this.text_changed = true;
             }
-            item.phonemic = this.edit_phonemic.value;
+            item.phonemic = this.edit_phonemic.value.replaceAll(/[^ -~]/g, '');
             this.#set_pfn(item);
             this.#set_note();
             this.#enable_player_buttons();
@@ -460,7 +460,7 @@ export class TtsPage
 
     #set_filename(name) {
         this.filename = name;
-        this.filename_area.textContent = name === '' ? '' : ': ' + name;
+        this.filename_area.textContent = (name === '' ? '' : ': ' + name);
     }
 
     /**
@@ -754,11 +754,13 @@ export class TtsPage
         this.#set_note_main(this.get_selected_items(), false);
     }
     #set_note_main(items, keep) {
-        const synth = new VoiceSynth(VoiceSynth.default_voice());
+        const list = [];
         for (const item of items) {
-            synth.set_pfn(item.pfn, item.speed, 4800, 400, 1.0);
+            const pfn = PfnParser.parse(item.pfn);
+            const lang = speech_langs[item.lang];
+            list.push({lang:lang.tag, speed:lang.params.speed, pfn});
         }
-        const note = new SpeechNote(synth);
+        const note = new SpeechNote(list, 'p');
         const chunk = note.draw(document.getElementById('tts-note-svg'));
         if (keep) {
             for (const ch of chunk) {

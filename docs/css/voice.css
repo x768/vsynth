@@ -374,8 +374,11 @@ button:not(:disabled):hover {
     text-anchor: middle;
 }
 .note-tone {
-    stroke: none;
-    fill: var(--selected-color);
+    stroke: var(--selected-color);
+    stroke-width: 6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
 }
 .note-chunk {
     stroke: none;

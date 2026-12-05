@@ -454,7 +454,7 @@ export class PfnParser
      * 
      * @param {string[]} src_list 
      * @param {string[]?} errList error message if error occured or null
-     * @returns {{cmd:string, fwd:number, off:number, val:object, len:number?, head:number?, tail:number?}[]}
+     * @returns {{cmd:string, fwd:number, off:number, val:object}[]}
      */
     static parse(src_list, errList) {
         const millisec_t = SAMPLING_RATE / 1000;
@@ -464,7 +464,8 @@ export class PfnParser
         for (const k of fmt_keys) {
             fmt[k] = 0;
         }
-        let prev_v = 0;
+        let cur_v = 0;
+        let prev_a = 0;
         let first = true;
         let stress = [];
 
@@ -482,7 +483,8 @@ export class PfnParser
                     ret.push(chunk);
                     head = ret.length;
                     if (first) {
-                        ret.push({cmd: 'A', fwd:0, off:0, val:0});
+                        prev_a = ret.length;
+                        ret.push({cmd:'A', fwd:0, off:0, val:0, term:0});
                     }
                     continue;
                 }
@@ -521,14 +523,15 @@ export class PfnParser
                     off = 0;
                     head = -1;
                 } else if (seg === '.') {
-                    ret.push({cmd:'A', fwd:0, off:0, val:0});
-                    ret.push({cmd:'A', fwd:1, off:0, val:0});
+                    ret.push({cmd:'A', fwd:0, off:0, val:0, term:1});
+                    prev_a = ret.length;
+                    ret.push({cmd:'A', fwd:1, off:0, val:0, term:0});
                     PfnParser.#adjust_stress(ret, stress);
                     if (stress.length > 0) {
                         stress = [];
                     }
                 } else if (seg === '!') {
-                    ret.push({cmd:'v', fwd:fwd, off:off, val:prev_v});
+                    ret.push({cmd:'v', fwd:fwd, off:off, val:cur_v});
                     ret.push({cmd:'fmt', fwd:fwd, off:off, val:{...fmt}});
                 } else {
                     let fmt_exist = false;
@@ -566,9 +569,13 @@ export class PfnParser
                             if (cmd === 'f') {
                                 fmt.e = val;
                             }
-                        } else if ("APpv".indexOf(cmd) >= 0) {
+                        } else if (cmd === 'A') {
+                            ret[prev_a].next = val;
+                            prev_a = ret.length;
+                            ret.push({cmd:'A', fwd:fwd, off:off, val: val, next:0});
+                        } else if ('Ppv'.indexOf(cmd) >= 0) {
                             ret.push({cmd:cmd, fwd:fwd, off:off, val: val});
-                            if (cmd === 'v') prev_v = val;
+                            if (cmd === 'v') cur_v = val;
                         } else {
                             err = 'unknown cmd: ' + cmd;
                         }
@@ -682,10 +689,6 @@ export class PfnParser
             const ticks = total_ticks + ((offset + c.fwd * nucles + c.off * adjust_r) | 0);
             let cmd = c.cmd;
             let val = c.val;
-            if (cmd === 'p') {
-                cmd = 'P';
-                val = (pitch + c.val * accent) | 0;
-            }
             if (cmd === 'fmt') {
                 const pre = prev.fmt;
                 const t2 = pre >= 0 ? pre : last_ticks;
@@ -698,12 +701,16 @@ export class PfnParser
                 const len = pre >= 0 ? ticks - t2 : 0;
                 if (len > 0 && t2 >= 0) ret.push({cmd:'A', ticks:t2, len:len, val:val * volume});
                 prev.A = ticks;
-                if (val === 0 && pre >= 0) {
+                if (c.term === 1 && pre >= 0) {
                     for (const k of p_keys) prev[k] = -1;
                     prev.fmt = -1;
                     last_ticks = ticks;
                 }
             } else {
+                if (cmd === 'p') {
+                    cmd = 'P';
+                    val = (pitch + c.val * accent) | 0;
+                }
                 const pre = prev[cmd];
                 const t2 = pre >= 0 ? pre : last_ticks;
                 const len = pre >= 0 ? ticks - t2 : 0;
