@@ -1094,9 +1094,8 @@ class Syllable
     constructor() {
         this.onset = [];
         this.v = '';
-        this.vw = null;
         this.coda = [];
-        this.name = [];
+        this.pfn = [];
         this.amp = '';
         this.stress = 0;
     }
@@ -1105,44 +1104,22 @@ class Syllable
         return this.onset.length === 0 && this.v === '' && this.coda.length === 0; 
     }
 
-    is_v_empty() {
-        return this.v === '';
-    }
-
-    push(name, v, vw, c) {
-        if (v) {
+    push(ch) {
+        if ('aeiou'.indexOf(ch[0]) >= 0) {
             if (this.v !== '') return false;
-            this.v = v;
-            this.vw = vw;
-            this.name.push(name);
-            return true;
-        }
-        if (c) {
+            this.v = ch;
+        } else {
             if (this.v === '') {
-                this.onset.push(c);
+                this.onset.push(ch);
             } else {
-                this.coda.push(c);
-            }
-            this.name.push(name);
-            return true;
-        }
-        return false;
-    }
-
-    fix() {
-        const s = this.name.join('');
-        if (this.stress === 0) {
-            if (s === s.toUpperCase()) {
-                this.stress = 1;
-            } else if (s !== s.toLowerCase()) {
-                this.stress = 2;
+                this.coda.push(ch);
             }
         }
-        this.name = s.toLowerCase();
+        return true;
     }
 
     toString() {
-        let s = this.name;
+        let s = this.onset.join('') + this.v + this.coda.join('');
         const len = this.onset.length + this.coda.length + (this.stress === 1 ? 2 : 0);
         if (len <= 1) {
             if (this.stress === 0) s += ' =0.8'
@@ -1154,17 +1131,15 @@ class Syllable
             s += ' =1.4';
         }
         if (this.stress !== 0) s += ' *';
-        s += ' ' + this.onset.join(' ') + ' ';
-        s += this.stress === 0 && this.vw ? this.vw : this.v;
-        if (this.coda.length > 0) s += ' $ ' + this.coda.join(' ');
-        s += ' | %2 ';
+        s += ' ' + this.pfn.join(' ');
+        s += ' | %2';
         if (this.stress === 0) {
-            s += 'p0 %6 p0';
+            s += ' p0 %6 p0';
         } else if (this.stress === 2) {
-            s += 'p3 %6 p0';
+            s += ' p3 %6 p0';
         } else {
-            s += 'p %6 ';
-            s += this.coda.length > 0 ? 'p3' : 'p6'
+            s += ' p %6';
+            s += this.coda.length > 0 ? ' p3' : ' p6'
         }
         if (this.amp !== '') s += ' | ' + this.amp;
         return s;
@@ -1191,12 +1166,15 @@ export class ToSound
         this.voiced = prm.voicing !== undefined && prm.voicing < 10 ? 'v' + (prm.voicing | 0) : 'v';
 
         const v = this.voiced;
-        this.consonant = {
+        this.onset = {
             p: 'Lv0c 40 v0 20',
+            p_h: 'Lv0c 20 c0 100 v0 20',
             b: 'L' + v + 'c 40',
             t: 'Fv0c 40 v0 20',
+            t_h: 'Fv0c 20 c0 100 v0 20',
             d: 'F' + v + 'c 40',
             k: 'o2v0c 40 v0 10',
+            k_h: 'o2v0c 20 c0 100 v0 10',
             g: 'o2' + v + 'c 40',
             q: 'g 40 g 30',
 
@@ -1223,7 +1201,7 @@ export class ToSound
             l: 'Fa7' + v + ' 70',
         };
 
-        this.cons_coda = {
+        this.coda = {
             p: 'Lv0c 70',
             b: 'L' + v + 'c8 60 ! 10',
             t: 'Fv0c 70',
@@ -1246,7 +1224,7 @@ export class ToSound
             m: 'f0Ln' + v + ' 70 ! 10',
             n: 'Fn' + v + ' 70 ! 10',
             ng: 'o6n' + v + ' 70 ! 10',
-            l: 'Fa7' + v + ' 60 ! 10',
+            l: 'f0a7' + v + ' 60 ! 10',
             r: 'f5o5r5' + v + ' 60 ! 10',
         };
 
@@ -1297,6 +1275,35 @@ export class ToSound
         };
     }
 
+    #fix_syl(syl) {
+        let v = this.vowel[syl.v];
+        if (syl.stress === 0) {
+            const v2 = this.v_weak[syl.v];
+            if (v2) v = v2;
+        }
+        const asp = syl.stress !== 0 && syl.onset.length === 1 && 'ptk'.indexOf(syl.onset[0]) >= 0;
+
+        for (const c of syl.onset) {
+            const key = this.vwl_to_cns[c];
+            const p = this.onset[asp ? c + '_h' : c];
+            let c2 = '';
+            if (key) {
+                for (const k of key) {
+                    c2 += ToSound.get_v(v, k);
+                }
+            }
+            syl.pfn.push(c2 + p);
+        }
+        syl.pfn.push(v);
+        if (syl.coda.length > 0) syl.pfn.push('$');
+        for (const c of syl.coda) {
+            const p = this.coda[c];
+            if (p) {
+                syl.pfn.push(p);
+            }
+        }
+    }
+
     conv(src) {
         const ret = [];
         let syl = new Syllable();
@@ -1314,7 +1321,7 @@ export class ToSound
                     if (key === ' ' && syl.amp === '') {
                         syl.amp = '%8 A8';
                     }
-                    syl.fix();
+                    this.#fix_syl(syl);
                     ret.push(syl);
                     if (key === ' ') prev_syl = null;
                     syl = new Syllable();
@@ -1323,32 +1330,17 @@ export class ToSound
                 continue;
             }
 
-            const key_l = key.toLowerCase();
-            const v = this.vowel[key_l];
-            const vw = this.v_weak[key_l];
-            const c = syl.is_v_empty() ? this.consonant[key_l] : this.cons_coda[key_l];
-            if (syl.push(key, v, vw, c)) {
+            const ch = key.toLowerCase();
+            if (syl.push(ch)) {
                 if (prev_syl === null) {
                     syl.amp = '10 A %8 A8';
                     prev_syl = syl;
-                }
-                if (v) {
-                    for (let i = 0; i < syl.onset.length; i++) {
-                        const key = this.vwl_to_cns[syl.name[i]];
-                        if (key) {
-                            let c2 = '';
-                            for (const k of key) {
-                                c2 += ToSound.get_v(v, k);
-                            }
-                            syl.onset[i] = c2 + syl.onset[i];
-                        }
-                    }
                 }
             }
         }
         if (!syl.is_empty()) {
             if (syl.amp === '') syl.amp = '%8 A8';
-            syl.fix();
+            this.#fix_syl(syl);
             ret.push(syl);
         }
         return ret.map(m => m.toString());
