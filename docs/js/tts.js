@@ -9,7 +9,7 @@ class TtsItem
     /**
      * 
      * @param {object} voice voice porfile object
-     * @param {obj|null} obj to_json_object() created object or null
+     * @param {object} obj to_json_object() created object
      */
     constructor(voice, obj) {
         this.voice = voice;
@@ -20,8 +20,12 @@ class TtsItem
         this.pitch = obj.pitch;
         this.accent = obj.accent;
         this.volume = obj.volume;
-        this.voicing = obj.voicing;
         this.pfn = obj.pfn;
+        const ex = speech_langs[this.lang].ext_param;
+        for (const [k, prm] of ex) {
+            this[k] = k in obj ? obj[k] : prm.val;
+        }
+
         this.text_area = $e('div', null, this.get_text());
         this.elem = $e('div', {'class': 'tts-item', draggable:'true'},
             $e('div', {'class': 'tts-voice-select'}, $e('img', {width:32, height:32})),
@@ -70,7 +74,7 @@ class TtsItem
         return Math.pow(10, this.volume * 0.1);
     }
     to_json_object() {
-        return {
+        const obj = {
             voice: this.voice.name,
             lang: this.lang,
             text: this.text,
@@ -79,23 +83,28 @@ class TtsItem
             pitch: this.pitch,
             accent: this.accent,
             volume: this.volume,
-            voicing: this.voicing,
             pfn: this.pfn,
         };
+        const ex = speech_langs[this.lang].ext_param;
+        for (const [k, prm] of ex) {
+            obj[k] = k in this ? this[k] : prm.val;
+        }
+        return obj;
     }
 }
 class NumberControl
 {
     /**
      * Link a Number control and a Slider control.
-     * @param {string} id Control id except suffix
+     * @param {Element} root div element to set controls
+     * @param {string} key
+     * @param {{min:number, max:number, step:number, val:number, unit:string}} prm
      */
-    constructor(id) {
-        this.num = document.getElementById(id + '-t');
-        this.range = document.getElementById(id + '-r');
-        this.range.min = this.num.min;
-        this.range.max = this.num.max;
-        this.range.value = this.num.value;
+    constructor(root, key, prm) {
+        this.num = $e('input', {type:'number', min:prm.min, max:prm.max, step:prm.step, value:prm.val, size:5});
+        this.range = $e('input', {type:'range', min:prm.min, max:prm.max, value:prm.val});
+        root.appendChild($e('p', null, $e('span', {'data-res':`tts-${key}`}), ' ', this.num, ` ${prm.unit}`));
+        root.appendChild($e('p', null, this.range));
 
         this.num.addEventListener('change', () => {
             this.range.value = this.num.value;
@@ -160,11 +169,8 @@ export class TtsPage
         this.edit_root = template.getElementById('tts-editor');
         this.edit_text = template.getElementById('tts-text-src');
         this.edit_phonemic = template.getElementById('tts-text-phonemic');
-        this.tts_speed = new NumberControl('tts-speed');
-        this.tts_pitch = new NumberControl('tts-pitch');
-        this.tts_accent = new NumberControl('tts-accent');
-        this.tts_volume = new NumberControl('tts-volume');
-        this.tts_voicing = new NumberControl('tts-voicing');
+        this.parameter_node = document.getElementById('tts-parameter-synth');
+        this.parameter_ex_node = document.getElementById('tts-parameter-pfn');
         this.tts_language = document.getElementById('tts-language');
         this.play_mark = document.getElementById('tts-play-mark');
         this.stop_mark = document.getElementById('tts-stop-mark');
@@ -186,6 +192,7 @@ export class TtsPage
         this.undo_list = [];
         this.undo_cursor = 0;
         this.saved_pos = 0;
+        this.prev_speech_lang = '';
         this.pfn_edit.value = '';
         this.pfn_edit.disabled = true;
         this.pfn_update_button.disabled = true;
@@ -197,6 +204,14 @@ export class TtsPage
         this.ctrlkey = false;
         this.text_changed = false;
         this.is_page_showing = false;
+
+        this.param_ctrl = {
+            speed: new NumberControl(this.parameter_node, 'speed', {min:60, max:900, step:10, val:480, unit:'syl/min'}),
+            pitch: new NumberControl(this.parameter_node, 'pitch', {min:-2400, max:2400, step:100, val:0, unit:'cents'}),
+            accent: new NumberControl(this.parameter_node, 'accent', {min:0, max:1200, step:20, val:400, unit:'cents'}),
+            volume: new NumberControl(this.parameter_node, 'volume', {min:-20, max:0, step:1, val:0, unit:'dB'}),
+        };
+        this.param_ext = {};
 
         this.#init_language(lang.get_speech_lang());
 
@@ -286,23 +301,23 @@ export class TtsPage
             }
             this.#update_pfn_edit();
         });
-        document.getElementById('tts-parameter-synth').addEventListener('change', () => {
+        this.parameter_node.addEventListener('change', () => {
             const item = this.selecting_item;
             if (item !== null) {
                 this.push_undo({type:'parameter', i:item.get_index(), v:item.to_json_object()});
                 item.lang = this.tts_language.value;
-                item.speed = this.tts_speed.get();
-                item.pitch = this.tts_pitch.get();
-                item.accent = this.tts_accent.get();
-                item.volume = this.tts_volume.get();
+                for (const k in this.param_ctrl) {
+                    item[k] = this.param_ctrl[k].get();
+                }
             }
         });
-        document.getElementById('tts-language').addEventListener('change', async () => {
+        this.tts_language.addEventListener('change', async () => {
             const item = this.selecting_item;
             const ln = speech_langs[this.tts_language.value];
             if (!ln.is_loaded()) {
                 await ln.load(this.db);
             }
+            this.update_parameter_ex();
             if (item !== null) {
                 this.push_undo({type:'text', i:item.get_index(), v:item.to_json_object()});
                 item.lang = ln.tag;
@@ -317,7 +332,9 @@ export class TtsPage
             const item = this.selecting_item;
             if (item !== null) {
                 this.push_undo({type:'text', i:item.get_index(), v:item.to_json_object()});
-                item.voicing = this.tts_voicing.get();
+                for (const k in this.param_ext) {
+                    item[k] = this.param_ext[k].get();
+                }
                 this.#set_pfn(item);
                 this.#set_note();
             }
@@ -478,6 +495,22 @@ export class TtsPage
     #set_filename(name) {
         this.filename = name;
         this.filename_area.textContent = (name === '' ? '' : ': ' + name);
+    }
+
+    update_parameter_ex() {
+        const tag = this.tts_language.value;
+        if (tag === this.prev_speech_lang) return;
+
+        this.parameter_ex_node.replaceChildren();
+        this.param_ext = {};
+        const lang = speech_langs[tag];
+        const b = this.selecting_item !== null;
+        for (const [k, prm] of lang.ext_param) {
+            const nc = new NumberControl(this.parameter_ex_node, k, prm);
+            if (!b) nc.enable(false);
+            this.param_ext[k] = nc;
+        }
+        this.lang.update_node(this.parameter_ex_node);
     }
 
     /**
@@ -729,18 +762,20 @@ export class TtsPage
     }
     #set_parameters(item) {
         const b = item !== null;
-        this.tts_speed.enable(b);
-        this.tts_pitch.enable(b);
-        this.tts_accent.enable(b);
-        this.tts_volume.enable(b);
-        this.tts_voicing.enable(b);
+        for (const k in this.param_ctrl) {
+            this.param_ctrl[k].enable(b);
+        }
+        for (const k in this.param_ext) {
+            this.param_ext[k].enable(b);
+        }
         this.tts_language.disabled = !b;
         if (item !== null) {
-            this.tts_speed.set(item.speed);
-            this.tts_pitch.set(item.pitch);
-            this.tts_accent.set(item.accent);
-            this.tts_volume.set(item.volume);
-            this.tts_voicing.set(item.voicing);
+            for (const k in this.param_ctrl) {
+                this.param_ctrl[k].set(item[k]);
+            }
+            for (const k in this.param_ext) {
+                this.param_ext[k].set(item[k]);
+            }
             this.tts_language.value = item.lang;
         }
     }
@@ -772,7 +807,11 @@ export class TtsPage
         if (item === null) return;
         try {
             const lang = speech_langs[item.lang];
-            const c = new lang.ToSound({voicing:item.voicing});
+            const opt = {};
+            for (const [k, prm] of lang.ext_param) {
+                opt[k] = item[k] ?? prm.val;
+            }
+            const c = new lang.ToSound(opt);
             item.pfn = c.conv(item.phonemic);
         } catch (e) {
             console.log(e);
@@ -805,7 +844,7 @@ export class TtsPage
     }
     #get_lang_params() {
         const lang = speech_langs[this.tts_language.value];
-        return {
+        const obj = {
             lang:lang.tag,
             text: '',
             phonemic: '',
@@ -813,9 +852,13 @@ export class TtsPage
             accent: lang.params.accent,
             pitch: 0,
             volume: 0, // dB
-            voicing: 10,
             pfn: [],
         };
+        const ex = lang.ext_param;
+        for (const [k, prm] of ex) {
+            obj[k] = prm.val;
+        }
+        return obj;
     }
     #enter_line_done() {
         const item = this.editing_item;
@@ -881,7 +924,8 @@ export class TtsPage
                     scroll_area.scrollLeft = left;
                 }
                 next_time += c.len / SAMPLING_RATE;
-                window.setTimeout(() => set_chunk_hilight(self), (next_time - self.player.get_current_time()) * 1000)
+                const wait = next_time - self.player.get_current_time();
+                window.setTimeout(() => set_chunk_hilight(self), wait * 1000)
             }
         }
 
@@ -895,6 +939,7 @@ export class TtsPage
             }
             if (!this.player.is_playing) {
                 scroll_area.scrollLeft = 0;
+                next_time = this.player.get_current_time();
                 set_chunk_hilight(this);
             }
 
@@ -980,6 +1025,7 @@ export class TtsPage
         }
         this.#set_note();
         this.#enable_player_buttons();
+        this.update_parameter_ex();
     }
     #save_json_object() {
         const obj = {

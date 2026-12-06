@@ -3,6 +3,10 @@ export const PARAMS = {
     speed: 480,
     accent: 400,
 };
+export const EXT_PARAM = [
+    ['whisper', {min:0, max:10, step:1, val:0, unit:'/ 10'}],
+    ['devoice', {min:0, max:10, step:1, val:6, unit:'/ 10'}],
+];
 
 // 皆さんこんにちは
 export const SAMPLE_PHRASE = 'miNAsankoNNICHIWA ';
@@ -978,9 +982,10 @@ class Mola
          ry:'リ',    w:'ウ',    q:'ッ',
     };
 
-    constructor(c, v, c_name, v_name, pitch) {
+    constructor(c, v, c_name, v_name, vcd, pitch) {
         this.c = c;
         this.v = v;
+        this.vcd = vcd;
         this.pitch = pitch;
         this.amp = '';
         this.len = (v_name === '' || c_name === '') ? 0.8 : 1;
@@ -1007,19 +1012,15 @@ class Mola
             return false;
         }
     }
-    set_vowel_voiceless(next) {
+    set_vowel_voiceless(v, next) {
         if (this.is_voiceless()) {
             if (this.v_name === 'i') {
-                if (next === null) {
-                    this.v += '3';
-                } else if (next.is_voiceless()) {
-                    this.v += '4';
+                if (next === null || next.is_voiceless()) {
+                    this.vcd = v;
                 }
             } else if (this.v_name === 'u') {
-                if (next === null) {
-                    this.v += '3';
-                } else if (next.is_voiceless()) {
-                    this.v += '4';
+                if (next === null || next.is_voiceless()) {
+                    this.vcd = v;
                 }
             }
         }
@@ -1031,7 +1032,7 @@ class Mola
             s += ' ' + this.c;
         }
         if (this.v !== '') {
-            s += ' ' + this.v;
+            s += ' ' + this.v + this.vcd;
         }
         s += ' %5 ! | %5 p';
         if (this.pitch < 10) s += this.pitch;
@@ -1043,8 +1044,10 @@ class Mola
 export class ToSound
 {
     constructor(prm) {
-        this.voiced = prm.voicing !== undefined && prm.voicing < 10 ? 'v' + (prm.voicing | 0) : 'v';
-        this.voiceless = prm.voiceless ?? true;
+        const vi = prm.whisper !== undefined ? 10 - prm.whisper : 10;
+        this.voiced = vi < 10 ? 'v' + (vi | 0) : 'v';
+        const di = prm.devoice !== undefined ? vi * (10 - prm.devoice) / 10 : vi * 0.4;
+        this.devoice = di < vi ? 'v' + (di | 0) : '';
         this.reduce_pitch = prm.reduce_pitch ?? true;
 
         const v = this.voiced;
@@ -1104,11 +1107,11 @@ export class ToSound
             w: 'f',
         };
         this.vowel = {
-            a: (prm.a ?? 'f5o9') + v,
-            i: (prm.i ?? 'f') + v,
-            u: (prm.u ?? 'f3L3') + v,
-            e: (prm.e ?? 'fo5') + v,
-            o: (prm.o ?? 'o5L') + v,
+            a: 'f5o9',
+            i: 'f',
+            u: 'f3L3',
+            e: 'fo5',
+            o: 'o5L',
         };
         for (const k of 'aiueo') {
             const vwl = this.vowel[k];
@@ -1142,8 +1145,8 @@ export class ToSound
         for (const m of src.matchAll(/'| |(ky|kw|k|gy|gw|g~y|g~|g|sh|s|j|z|ts|t|ch|d|ny|n|hy|h|f|by|b|py|p|my|m|y|ry|r|w|q)?([aiueo])?/gi)) {
             if (m[0] === ' ') {
                 if (prev_mola !== null) {
-                    if (this.voiceless) {
-                        prev_mola.set_vowel_voiceless(null);
+                    if (this.devoice !== '') {
+                        prev_mola.set_vowel_voiceless(this.devoice, null);
                     }
                     if (this.reduce_pitch && prev_mola.pitch > 0) {
                         for (let i = edge; i < ret.length && ret[i].pitch === 10; i++) {
@@ -1223,7 +1226,7 @@ export class ToSound
                 consonant = 'g 8 g';
             }
 
-            const mola = new Mola(consonant, vowel, cns.toLowerCase(), vwl.toLowerCase(), pitch);
+            const mola = new Mola(consonant, vowel, cns.toLowerCase(), vwl.toLowerCase(), v, pitch);
 
             if (pitch === 10 && (!prev_mola || prev_mola.pitch === 0)) {
                 edge = ret.length;
@@ -1261,8 +1264,8 @@ export class ToSound
             }
             prev_q = (mola.v_name === '' && mola.is_stp_frc());
 
-            if (prev_mola && this.voiceless) {
-                prev_mola.set_vowel_voiceless(mola);
+            if (prev_mola && this.devoice !== '') {
+                prev_mola.set_vowel_voiceless(this.devoice, mola);
             }
             if (!prev_mola) {
                 mola.amp = '10 A %7 A8';
@@ -1271,8 +1274,8 @@ export class ToSound
             prev_mola = mola;
         }
         if (prev_mola) {
-            if (this.voiceless) {
-                prev_mola.set_vowel_voiceless(null);
+            if (this.devoice !== '') {
+                prev_mola.set_vowel_voiceless(this.devoice, null);
             }
             if (prev_mola.amp === '') prev_mola.amp = '%7 A8';
 

@@ -666,6 +666,7 @@ async function initialize()
     lang_page.update();
     const speech_lang = lang_page.get_speech_lang();
     await speech_lang.load(db);
+    tts_page.update_parameter_ex();
 
     voices_page.on_list_change = () => tts_page.refresh_icon = true;
 

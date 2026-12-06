@@ -3,6 +3,9 @@ export const PARAMS = {
     speed: 250,
     accent: 260,
 };
+export const EXT_PARAM = [
+    ['whisper', {min:0, max:10, step:1, val:0, unit:'/ 10'}],
+];
 
 // Hello everyone.
 export const SAMPLE_PHRASE = 'hah-low1-eh1v-riy-wah2n ';
@@ -1163,7 +1166,8 @@ export class ToSound
     }
 
     constructor(prm) {
-        this.voiced = prm.voicing !== undefined && prm.voicing < 10 ? 'v' + (prm.voicing | 0) : 'v';
+        const vi = prm.whisper !== undefined ? 10 - prm.whisper : 10;
+        this.voiced = vi < 10 ? 'v' + (vi | 0) : 'v';
 
         const v = this.voiced;
         this.onset = {
@@ -1247,7 +1251,7 @@ export class ToSound
             ih: 'f8o2' + v + ' %7 !',
             uh: 'f2o2L8' + v + ' %7 !',
             ey: 'fo4' + v + ' %7 f8o2' + v,
-            ow: 'f0o4L8' + v + ' %7 f0L8' + v,
+            ow: 'o4L8' + v + ' %7 f0L8' + v,
             ax: 'f5o5' + v + ' %7 !',
             axr: 'f5o5r' + v + ' %7 !',
             eh: 'fo6' + v + ' %7 !',

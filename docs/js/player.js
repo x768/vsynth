@@ -58,9 +58,9 @@ export class WavPlayer
         const { promise, resolve } = Promise.withResolvers();
 
         await this.ctx.suspend();
+        this.start_time = this.ctx.currentTime;
         const src1 = on_request();
         const src2 = on_request();
-        this.start_time = this.ctx.currentTime;
         this.next_time = this.start_time + src1.length / this.sample_rate;
         this.source = this.#new_src(src1, () => this.#next_buf(on_request, resolve));
         if (src2) {
