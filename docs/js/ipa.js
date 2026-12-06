@@ -896,8 +896,22 @@ document.addEventListener('DOMContentLoaded', () =>
     play_btn.addEventListener('click', e => {
         if (wavebuf) {
             const t = e.currentTarget;
+            const cursor = document.getElementById('cursor');
             t.disabled = true;
-            player.play(wavebuf).then(() => t.disabled = false);
+            player.play(wavebuf).then(() => {
+                t.disabled = false;
+                cursor.style.display = '';
+            });
+            cursor.style.left = '0';
+            cursor.style.display = 'block';
+            function step() {
+                if (t.disabled) {
+                    const ticks = player.get_current_time() * SAMPLING_RATE;
+                    cursor.style.left = ((ticks / 32) | 0) + 'px';
+                    window.requestAnimationFrame(step);
+                }
+            }
+            window.requestAnimationFrame(step);
         }
     });
     document.getElementById('vowel-opt').addEventListener('change', () => {

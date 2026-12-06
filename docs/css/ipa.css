@@ -96,3 +96,10 @@ a:hover {
 #play:disabled path {
     fill: gray;
 }
+#cursor {
+    position: absolute;
+    width: 2px;
+    height: 256px;
+    background: white;
+    display: none;
+}

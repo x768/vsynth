@@ -21,7 +21,7 @@ export class WavPlayer
     }
 
     get_current_time() {
-        if (this.source === null) return 0;
+        if (this.ctx === null) return 0;
         return this.ctx.currentTime - this.start_time;
     }
 
