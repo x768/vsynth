@@ -7049,7 +7049,7 @@ $|n|doru|1
 倢|s|shoo|1
 倣|s|hoo|1
 倣w|v|nara
-値|s|atai
+値|s|atai|0|chi
 値切r|v|negi
 値域|n|chiiki
 値幅|n|nehaba
@@ -10280,7 +10280,7 @@ $|n|doru|1
 匹儔|n|hitchuu
 匹夫|n|hippu
 匹敵|n|hitteki
-区|s|ku|1
+区|s /|ku||ku|0
 区会|n|kukai
 区内|n|kunai|1
 区分|n|kubun
@@ -11434,8 +11434,7 @@ $|n|doru|1
 古流|n|koryuu|1
 古渡|n|kowatari
 古漬|n|furuzuke
-古物|n|kobutsu
-古物商|n|kobutsushoo
+古物|n|kobutsu|1
 古狐|n|furugitsune
 古狸|n|furudanuki
 古田|n|furuta|1
@@ -11464,7 +11463,6 @@ $|n|doru|1
 古賀|n|koga
 古跡|n|koseki
 古蹟|n|koseki|1
-古道具|n|furudoogu
 古都|n|koto
 古里|n|furusato
 古野|n|furuno|1
@@ -11474,7 +11472,6 @@ $|n|doru|1
 古顔|n|furugao
 古風|n|kofuu
 古館|n|furudate|2
-古馴染|n|furunajimi
 句|s|ku|1
 句会|n|kukai
 句作|n|kusaku|1
@@ -11484,7 +11481,7 @@ $|n|doru|1
 句点|n|kuten|1
 句碑|n|kuhi|1
 句読|n|kutoo
-句読点|n|kutooten
+句読点|n|kutooten|2
 句集|n|kushuu
 句題|n|kudai
 句風|n|kufuu
@@ -17511,7 +17508,7 @@ $|n|doru|1
 屯所|n|tonsho
 屯田|n|tonden
 屰|s|geki|1
-山|s|yama|2
+山|s /|yama|2
 山上|n|sanjoo
 山下|n|yamashita|2
 山並|n|yamanami
@@ -17845,7 +17842,7 @@ $|n|doru|1
 巌暑|n|gensho|1
 巍|s|gi|1
 巒|s|ran|1
-川|s|kawa|2|gawa
+川|s /|kawa|2|gawa
 川上|n|kawakami
 川下|n|kawashimo
 川久保|n|kawakubo
@@ -18112,7 +18109,7 @@ $|n|doru|1
 巾着|n|kinchaku
 巾着切|n|kinchakukiri
 帀|s|soo|1
-市|s|shi|1
+市|s /|shi|1|shi|0
 市上|n|shijoo
 市中|n|shichuu
 市井|n|shisee
@@ -18558,7 +18555,7 @@ $|n|doru|1
 平面体|n|heementai
 平首|n|hirakubi
 平麦|n|hiramugi
-年|s|toshi|2|nen
+年|s /|toshi|2|nen
 年上|n//|toshiue
 年下|n//|toshishita
 年並|n|toshinami
@@ -18816,7 +18813,7 @@ $|n|doru|1
 庚|s|ko|1o
 庚申|n|kooshin
 庚申塚|n|kooshinzuka|4
-府|s|fu|1
+府|s /|fu|1
 府下|n|fuka|1
 府会|n|fukai
 府内|n|funai|1
@@ -21593,7 +21590,6 @@ $|n|doru|1
 手写|n|shusha
 手刀|n|tegatana
 手刷|n|tezuri
-手前|n//|temae
 手前|n|temae
 手創|n|tekizu
 手動|n|shudoo
@@ -23988,7 +23984,7 @@ $|n|doru|1
 旋盤|n|senban
 旋転|n|senten
 旋風|n|senpuu
-族|s|zoku|1
+族|s /|zoku|1
 族称|n|zokushoo
 族長|n|zokuchoo
 旖|s|i|1
@@ -24032,7 +24028,7 @@ $|n|doru|1
 既設|n|kisetsu
 既遂|n|kisui
 既達|n|kitatsu
-日|s|hi|1|nichi
+日|s /|hi|1|nichi
 日下部|n|kusakabe
 日並|n|hinami
 日中|n|nitchuu
@@ -24076,7 +24072,7 @@ $|n|doru|1
 日暮|n|higure
 日曜|n|nichiyoo|3
 日曜日|n|nichiyoobi|3
-日本|n|nihon
+日本|n|nihon|2
 日村|n|himura|1
 日柄|n|higara
 日次|n|nichiji
@@ -25007,7 +25003,7 @@ $|n|doru|1
 最長|n|saichoo
 最高|n|saikoo
 最高峰|n|saikoohoo
-月|s|tsuki|2|gatsu
+月|s /|tsuki|2|gatsu
 月下|n|gekka
 月世界|n|gessekai
 月並|n|tsukinami
@@ -25690,7 +25686,7 @@ $|n|doru|1
 材料|n|zairyoo|3
 材木|n|zaimoku
 材質|n|zaishitsu
-村|s|mura|2
+村|s /|mura|2
 村上|n|murakami
 村中|n|muranaka
 村井|n|murai
@@ -28833,7 +28829,7 @@ $|n|doru|1
 泌m|v|niji
 泌尿器|n|hinyooki
 泔|s|kan|1
-法|s|hoo|1
+法|s|hoo
 法主|n|hossu
 法事|n|hooji
 法人|n|hoojin
@@ -29368,7 +29364,7 @@ $|n|doru|1
 浴槽|n|yokusoo
 浴用|n|yokuyoo
 浴衣|n|yukata
-海|s|umi|1
+海|s /|umi|1
 海上|n|kaijoo
 海中|n|kaichuu
 海亀|n|umigame
@@ -29885,6 +29881,7 @@ $|n|doru|1
 測光|n|sokkoo
 測地|n|sokuchi
 測定|n|sokutee
+測定値|n|sokuteechi|3
 測度|n|sokudo|1
 測深|n|sokushin
 測線|n|sokusen
@@ -29917,7 +29914,7 @@ $|n|doru|1
 湒|s|shuu|1
 湓|s|hon|1
 湔|s|sen|1
-湖|s|ko|1
+湖|s /|ko
 湖上|n|kojoo
 湖岸|n|kogan
 湖底|n|kotee
@@ -29935,7 +29932,7 @@ $|n|doru|1
 湮|s|in|1
 湮滅|n|inmetsu
 湯|s|yu|1
-湯元|n|yumoto|1
+湯元|n|yumoto
 湯呑|n|yunomi|2
 湯垢|n|yuaka
 湯壷|n|yutsubo|1
@@ -29968,7 +29965,7 @@ $|n|doru|1
 湯麺|n|tanmen|1
 湳|s|nan|1
 湶|s|sen|1
-湾|s|wan|1
+湾|s /|wan|1
 湾内|n|wannai|1
 湾口|n|wankoo
 湾岸|n|wangan
@@ -32691,7 +32688,7 @@ $|n|doru|1
 男鹿|n|oga
 甸|s|ten|1
 甹|s|hee|1
-町|s|machi|2
+町|s /|machi|2
 町並|n|machinami
 町中|n|machijuu
 町人|n|choonin
@@ -33918,7 +33915,7 @@ $|n|doru|1
 看経|n|kankin
 看護|n|kango|1
 看過|n|kanka|1
-県|s|ken|1
+県|s /|ken|1
 県下|n|kenka
 県人|n|kenjin
 県令|n|kenree
@@ -35585,30 +35582,26 @@ $|n|doru|1
 空欄|n|kuuran
 空殼|n|akigara
 空母|n|kuubo
-空気|n|kuuki
-空気圧|n|kuukiatsu
-空気枕|n|kuukimakura
-空気泡|n|kuukihoo
+空気|n|kuuki|1
+空気圧|n|kuukiatsu|3
 空洞|n|kuudoo
 空海|n|kuukai|1
 空港|n|kuukoo
 空漠|n|kuubaku
 空爆|n|kuubaku
-空理|n|kuuri
-空疎|n|kuuso
+空理|n|kuuri|1
+空疎|n|kuuso|1
 空発|n|kuuhatsu
 空白|n|kuuhaku
 空目|n|sorame
-空相場|n|karasooba
 空知|n|sorachi|1
 空砲|n|kuuhoo
 空穂|n|utsubo
 空空|n|kuukuu
-空管理|n|akikanri
 空籖|n|karakuji
 空耳|n|soramimi
 空腹|n|kuufuku
-空自|n|kuuji
+空自|n|kuuji|1
 空色|n|sorairo
 空茶|n|karacha
 空虚|n|kuukyo
@@ -35623,7 +35616,7 @@ $|n|doru|1
 空谷|n|kuukoku
 空豆|n|soramame|2
 空費|n|kuuhi
-空路|n|kuuro
+空路|n|kuuro|1
 空身|n|karami
 空車|n|kuusha
 空軍|n|kuugun
@@ -42340,7 +42333,7 @@ $|n|doru|1
 詰襟|n|tsumeeri
 詰責|n|kisseki
 詰込|n|tsumekomi
-話|s|hanashi|3|banashi
+話|s /|hanashi|3|banashi
 話s|v|hana
 話半分|n|hanashihanbun
 話柄|n|wahee
@@ -44883,7 +44876,7 @@ $|n|doru|1
 過重|n|kajuu
 過電圧|n|kaden'atsu|2
 過食|n|kashoku
-道|s|michi
+道|s /|michi
 道中|n|doochuu|1
 道交|n|dookoo
 道人|n|doojin
@@ -45279,7 +45272,7 @@ $|n|doru|1
 郷愁|n|kyooshuu
 郷社|n|goosha|1
 郷里|n|kyoori|1
-都|s|miyako||to
+都|s /|miyako||to
 都下|n|toka|1
 都会|n|tokai
 都倉|n|tokura
@@ -46577,6 +46570,7 @@ $|n|doru|1
 関|s|kan|1
 関わ|v|kakawa
 関ケ原|n|sekigahara|3
+関ヶ原|n|sekigahara|3
 関与|n|kan'yo|1
 関係|n|kankee
 関内|n|kannai|1
@@ -48825,7 +48819,6 @@ $|n|doru|1
 高山病|n//|koozanbyoo
 高岡|n|takaoka
 高島|n|takashima|2
-高島屋|n|takashimaya
 高島田|n//|takashimada|3
 高崎|n|takasaki
 高嶺|n|takamine|2
@@ -48861,6 +48854,7 @@ $|n|doru|1
 高検|n|kooken
 高楊枝|n//|takayooji|3
 高楼|n|kooroo
+高槻|n|takatsuki|2
 高橋|n|takahashi|2
 高次|n|kooji
 高段|n|koodan

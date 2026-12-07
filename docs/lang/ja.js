@@ -11,9 +11,11 @@ export const EXT_PARAM = [
 // 皆さんこんにちは
 export const SAMPLE_PHRASE = 'miNAsankoNNICHIWA ';
 
+const ACCENT_0 = -2;
+
 class Word
 {
-    constructor(type, a, accent = -1) {
+    constructor(type, a, accent = ACCENT_0) {
         // ' ':pause
         // n:noun
         // N:noun (fix accent)
@@ -23,6 +25,10 @@ class Word
         // s:single kanji
         // p:proper
         // z:hiragana(no dic), Z:katakana(no dic)
+        // 1:digit
+        // 0:digit group (十、百、千)
+        // 9:digit group（万、億...）
+        // 8:digit group (千)
         this.type = type.length > 1 ? type[0] : type;
         if (a instanceof Array) {
             this.a = a;
@@ -62,11 +68,18 @@ class Word
     allow_prefix() {
         return this.right && 'nNsZ'.indexOf(this.type) >= 0;
     }
+    is_monosyl() {
+        if (this.a.length <= 1) return true;
+        if (this.a.length > 2) return false;
+        return this.a[0].at(-1) === this.a[1];
+    }
     #keep_accent(w2) {
-        this.accent = w2.accent !== -1 ? this.a.length + w2.accent : this.accent;
+        this.accent = w2.accent !== ACCENT_0 ? this.a.length + w2.accent : this.accent;
     }
     #border_accent(w2) {
-        if (w2.a.length <= 2) {
+        if (w2.is_monosyl()) {
+            this.accent = w2.accent === ACCENT_0 ? ACCENT_0 : this.a.length + w2.accent;
+        } else if (w2.a.length === 2) {
             this.accent = this.a.length - 1;
         } else {
             this.accent = this.a.length;
@@ -106,7 +119,7 @@ class Word
             break;
         case 'nv':
         case 'nc':
-            if (this.accent !== -1) return false;
+            if (this.accent !== ACCENT_0) return false;
             this.#keep_accent(w2);
             this.type = 'v';
             break;
@@ -114,14 +127,14 @@ class Word
         case 'ms':
         case 'mv':
         case 'mV':
-            if (w2.accent !== -1) {
+            if (w2.accent !== ACCENT_0) {
                 this.accent = w2.accent + 1;
             }
             this.left = false;
             this.type = 'n';
             break;
         case 'Vz':
-            this.accent = -1;
+            this.accent = ACCENT_0;
             this.type = 'v';
             break;
         case 'Vv':
@@ -129,7 +142,7 @@ class Word
             this.type = 'v';
             break;
         case 'VV':
-            this.accent = -1;
+            this.accent = ACCENT_0;
             break;
         case '11':
             this.accent = 2;
@@ -158,7 +171,15 @@ class Word
             return false;
         }
         this.a.push(...w2.a);
+        this.right = w2.right;
         return true;
+    }
+    merge_s(w2) {
+        // 単一漢字を連結
+        this.type = 'n';
+        this.#border_accent(w2);
+        this.a.push(...w2.a);
+        this.right = w2.right;
     }
     toString() {
         // for debug
@@ -166,7 +187,7 @@ class Word
             return ' / ';
         }
         let s = (this.left ? '<' : '[') + this.type + (this.right ? '>' : ']');
-        if (this.accent >= 0) {
+        if (this.accent !== ACCENT_0) {
             for (let i = 0; i < this.a.length; i++) {
                 if (i === this.accent) {
                     s += this.a[i] + '↓';
@@ -229,6 +250,7 @@ export class ToPhonemic
         'ヤ':'ya', 'ユ':'yu', 'ヨ':'yo',
         'ラ':'ra', 'リ':'ri', 'ル':'ru', 'レ':'re', 'ロ':'ro',
         'ワ':'wa', 'ヲ':'o', 'ン':'n', 'ヴ':'bu',
+        'ヵ':'ga', 'ヶ':'ga',
     };
     static KANA_A = {
         'ウ':'w',
@@ -268,11 +290,11 @@ export class ToPhonemic
         V:'bui', W:'daburu', X:'ekkusu', Y:'wai', Z:'zetto',
     };
     static DIGIT_READING = {
-        '0':[0, 're', 'e'], '1':[-1, 'i', 'chi'], '2':[-1, 'ni'], '3':[0, 'sa', 'n'], '4':[0, 'yo', 'n'],
-        '5':[-1, 'go'], '6':[-1, 'ro', 'ku'], '7':[0, 'na', 'na'], '8':[-1, 'ha', 'chi'], '9':[0, 'kyu', 'u'],
+        '0':[0, 're', 'e'], '1':[ACCENT_0, 'i', 'chi'], '2':[ACCENT_0, 'ni'], '3':[0, 'sa', 'n'], '4':[0, 'yo', 'n'],
+        '5':[ACCENT_0, 'go'], '6':[ACCENT_0, 'ro', 'ku'], '7':[0, 'na', 'na'], '8':[ACCENT_0, 'ha', 'chi'], '9':[0, 'kyu', 'u'],
     };
     static NUMBER_GROUP_READING = [
-        [0, 'ju', 'u'], [-1, 'hya', 'ku'], [0, 'se', 'n'], [0, 'ma', 'n'], [-1, 'o', 'ku'], [-1, 'cho', 'o'], [-1, 'ke', 'e'],
+        [0, 'ju', 'u'], [ACCENT_0, 'hya', 'ku'], [0, 'se', 'n'], [0, 'ma', 'n'], [ACCENT_0, 'o', 'ku'], [ACCENT_0, 'cho', 'o'], [ACCENT_0, 'ke', 'e'],
     ];
 
     static is_kanji(c) {
@@ -381,14 +403,14 @@ export class ToPhonemic
             d['$'] = v[0];
             if (v.length > 1) {
                 // アクセント核(表記上は1 origin)
-                d['!'] = Number.parseInt(v[1]) - 1;
+                d['!'] = v[1].length !== '' ? Number.parseInt(v[1]) - 1 : ACCENT_0;
             }
             if (v.length > 2) {
                 // 複合語で読みが変わる場合 e.g. 川(kawa) → 〜川(gawa)
                 d['$x'] = v[2];
             }
             if (v.length > 3) {
-                d['!x'] = Number.parseInt(v[3]) - 1;
+                d['!x'] = v[3] !== '' ? Number.parseInt(v[3]) - 1 : ACCENT_0;
             }
             this.count++;
         }
@@ -467,7 +489,7 @@ export class ToPhonemic
                 let last = null;
                 let last_k = 0;
                 let type = 'n';
-                let accent = -1;
+                let accent = ACCENT_0;
                 while (d && k < src.length) {
                     const c = src[k];
                     let c2;
@@ -479,10 +501,10 @@ export class ToPhonemic
                             type = d['?'];
                             if (prev && prev.allow_prefix() && '$x' in d) {
                                 last = d['$x'];
-                                accent = d['!x'] ?? -1;
+                                accent = d['!x'] ?? ACCENT_0;
                             } else {
                                 last = d['$'];
-                                accent = d['!'] ?? -1;
+                                accent = d['!'] ?? ACCENT_0;
                             }
                         }
                     } else if ((c2 = ToPhonemic.EXTRACT[c]) !== undefined) {
@@ -501,7 +523,7 @@ export class ToPhonemic
                                     }
                                 } else if ('ayw'.indexOf(c3) >= 0 && c === 'い' || 'きぎしじちぢにひびみり'.indexOf(c) >= 0) {
                                     type = 'V';
-                                    accent = '!' in d3 ? d3['!'] : -1;
+                                    accent = '!' in d3 ? d3['!'] : ACCENT_0;
                                 } else {
                                     type = 'v';
                                     if ('!' in d3) {
@@ -529,11 +551,8 @@ export class ToPhonemic
                 }
                 if (last) {
                     const word = new Word(type, last, accent);
-                    if (prev && prev.type === 's' && type === 's') {
-                        // 単一漢字を連結
-                        prev.type = 'n';
-                        prev.accent = -1;
-                        prev.a.push(...word.a);
+                    if (prev && prev.type === 's' && word.type === 's' && prev.right && word.left) {
+                        prev.merge_s(word);
                     } else {
                         ret.push(word);
                     }
@@ -821,7 +840,7 @@ export class ToPhonemic
                 }
                 c2 = c;
             }
-            if ((word.type === 'v' || word.type === 'V' || word.type === 'z') && word.accent === -1) {
+            if ((word.type === 'v' || word.type === 'V' || word.type === 'z') && word.accent === ACCENT_0) {
                 let len = word.a.length;
                 let i = len - 1;
                 if (word.a[i] === 'ka' || word.a[i] === 'to' || word.a[i] === 'ne' || word.a[i] === 'no' || word.a[i] === 'yo' || word.a[i] === 'wa') {
@@ -864,7 +883,7 @@ export class ToPhonemic
                         }
                         break;
                     }
-                    if (word.accent === -1) {
+                    if (word.accent === ACCENT_0) {
                         for (let j = i; j >= 2; j--) {
                             if (word.a[j] === 'no') {
                                 word.accent = j - 1;
@@ -897,16 +916,16 @@ export class ToPhonemic
         const ret = [];
         let prev = '';
         let hi = false;
-        let accent = -1;
+        let accent = ACCENT_0;
         for (const word of src) {
             if (word.type === ' ') {
                 prev = '';
                 hi = false;
-                accent = -1;
+                accent = ACCENT_0;
                 ret.push(' ');
                 continue;
             }
-            if (word.type !== 'z' || word.accent >= 0) {
+            if (word.type !== 'z' || word.accent !== ACCENT_0) {
                 accent = word.accent;
                 if (word.type !== 'z' || !hi) hi = word.accent === 0;
             }
@@ -921,7 +940,7 @@ export class ToPhonemic
                 } else if ((prev === '' || word.type !== 'z' || accent > 0) && i === 0) {
                     hi = true;
                 }
-                if (accent >= 0) accent--;
+                if (accent !== ACCENT_0) accent--;
                 prev = c;
             }
         }
