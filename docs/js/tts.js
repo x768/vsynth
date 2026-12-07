@@ -69,9 +69,13 @@ class TtsItem
     get_lang() {
         return speech_langs[this.lang];
     }
-    get_volume_linear() {
-        if (this.volume > 0) return 1;
-        return Math.pow(10, this.volume * 0.1);
+    get_pfn_params() {
+        return {
+            speed:this.speed,
+            pitch: this.pitch + 4800,
+            accent: this.accent,
+            volume: Math.pow(10, this.volume * 0.1),
+        };
     }
     to_json_object() {
         const obj = {
@@ -933,7 +937,7 @@ export class TtsPage
             const item = sel_items.shift();
             if (!item) return null;
             const synth = new VoiceSynth(item.voice);
-            synth.set_pfn(item.pfn, item.speed, item.pitch + 4800, item.accent, item.get_volume_linear());
+            synth.set_pfn(item.pfn, item.get_pfn_params());
             for (const c of synth.get_chunk_list()) {
                 if (c.len > 0) last_chunks.push(c);
             }
@@ -975,7 +979,7 @@ export class TtsPage
         let filename = '';
         for (const item of sel_items) {
             const synth = new VoiceSynth(item.voice);
-            synth.set_pfn(item.pfn, item.speed, item.pitch + 4800, item.accent, item.get_volume_linear());
+            synth.set_pfn(item.pfn, item.get_pfn_params());
             list.push(synth);
             if (filename === '') {
                 filename = TtsPage.#create_filename(this.db.get_filename_single(), 0, item);
@@ -993,7 +997,7 @@ export class TtsPage
         for (let i = 0; i < sel_items.length; i++) {
             const item = sel_items[i];
             const synth = new VoiceSynth(item.voice);
-            synth.set_pfn(item.pfn, item.speed, item.pitch + 4800, item.accent, item.get_volume_linear());
+            synth.set_pfn(item.pfn, item.get_pfn_params());
             const filename = TtsPage.#create_filename(this.db.get_filename_seq(), i + 1, item);
             const wav = new WavFile(1, 1)
             list.push([new Blob([wav.create([synth])]), filename]);

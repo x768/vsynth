@@ -216,7 +216,7 @@ class VoicesPage
             await lang.load(this.db);
         }
         const pfn = new lang.ToSound({}).conv(lang.sample_phrase);
-        synth.set_pfn(pfn, lang.params.speed, 4800, lang.params.accent, 1.0);
+        synth.set_pfn(pfn, lang.params);
         const buf = new Float32Array(synth.get_remaining());
         synth.generate(buf);
         this.player.play(buf).then(() => {

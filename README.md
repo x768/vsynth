@@ -62,7 +62,7 @@ const phonemic = to_phonemic.conv(src);
 const pfn = new en.ToSound({}).conv(phonemic);
 
 const synth = new VoiceSynth(VoiceSynth.default_voice());
-synth.set_pfn(pfn, en.PARAMS.speed, 4800, en.PARAMS.accent, 1);
+synth.set_pfn(pfn, en.PARAMS);
 
 const wav = new WavFile(1, 1);
 writeFileSync('hello.wav', wav.create([synth]));
@@ -137,7 +137,7 @@ const phonemic = to_phonemic.conv(src);
 const pfn = new ja.ToSound({}).conv(phonemic);
 
 const synth = new VoiceSynth(VoiceSynth.default_voice());
-synth.set_pfn(pfn, ja.PARAMS.speed, 4800, ja.PARAMS.accent, 1);
+synth.set_pfn(pfn, ja.PARAMS);
 
 const wav = new WavFile(1, 1);
 writeFileSync('ohayou.wav', wav.create([synth]));

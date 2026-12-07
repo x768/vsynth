@@ -934,12 +934,13 @@ export class VoiceSynth
     /**
      * 
      * @param {string[]} src 
-     * @param {number} speed syl/min
-     * @param {number} pitch cents
-     * @param {number} accent cents
-     * @param {number} volume 0 ... 1
+     * @param {{speed:number, pitch:number, accent:number, volume:number}} option
      */
-    set_pfn(src, speed, pitch, accent, volume) {
+    set_pfn(src, option) {
+        const speed = option.speed ?? 360;
+        const pitch = option.pitch ?? 4800;
+        const accent = option.accent ?? 300;
+        const volume = option.volume ?? 1;
         this.prm.P.set(0, pitch);
         this.current_pitch = this.#get_current_pitch();
 

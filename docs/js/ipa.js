@@ -748,7 +748,7 @@ function update_c_info(elem, pfn, lang)
         ` ${pfn} ${vowel} | p %2 p %8 p0 | %9 A`,
         ' =0.25 .',
     ];
-    synth.set_pfn(src_list, 180, 4800, 600, 1.0);
+    synth.set_pfn(src_list, {speed:180, accent: 600});
     const buf = new Float32Array(synth.get_remaining());
     synth.generate(buf);
     return buf;
@@ -790,7 +790,7 @@ function update_v_info(elem, pfn, rhotic, nasalize, lang)
         ` ${pfn} %5 ! | %2 p %8 p0 | 10 A %9 A`,
         ' =0.25 .',
     ];
-    synth.set_pfn(src_list, 180, 4800, 600, 1.0);
+    synth.set_pfn(src_list, {speed:180, accent: 600});
     const buf = new Float32Array(synth.get_remaining());
     synth.generate(buf);
     return buf;
