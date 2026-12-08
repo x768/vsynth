@@ -40,8 +40,9 @@ class Word
             this.a = [];
         }
         this.accent = accent;
-        this.left = type.length < 2 || type[1] !== '/';
-        this.right = type.length < 3 || type[2] !== '/';
+        const b = type.length >= 2 ? type[1] : '';
+        this.left = b === '<' || b === '';
+        this.right = b === '>' || b === '';
     }
     static split(a, s) {
         for (const m of s.matchAll(/(ky|kw|k|gy|gw|g~|g|sh|sy|s|j|zy|z|ts|ty|t|ch|d|ny|n|hy|h|f|by|b|py|p|q|my|m|y|ry|r|w)?([aiueo])?/gi)) {
@@ -68,19 +69,12 @@ class Word
     allow_prefix() {
         return this.right && 'nNsZ'.indexOf(this.type) >= 0;
     }
-    is_monosyl() {
-        if (this.a.length <= 1) return true;
-        if (this.a.length > 2) return false;
-        return this.a[0].at(-1) === this.a[1];
-    }
     #keep_accent(w2) {
         this.accent = w2.accent !== ACCENT_0 ? this.a.length + w2.accent : this.accent;
     }
     #border_accent(w2) {
-        if (w2.is_monosyl()) {
-            this.accent = w2.accent === ACCENT_0 ? ACCENT_0 : this.a.length + w2.accent;
-        } else if (w2.a.length === 2) {
-            this.accent = this.a.length - 1;
+        if (w2.accent !== ACCENT_0) {
+            this.accent = this.a.length + w2.accent;
         } else {
             this.accent = this.a.length;
         }
@@ -220,20 +214,8 @@ export class ToPhonemic
 {
     static ALIAS = {
         ',':' ',
-        '[':'(', ']':')',
-        '{':'(', '}':')',
         '　':' ', '・':' ',
         '、':' ', '。':' ',
-        '〈':'(', '〉':')',
-        '《':'(', '》':')',
-        '「':'(', '」':')',
-        '『':'(', '』':')',
-        '【':'(', '】':')',
-        '〔':'(', '〕':')',
-        '〖':'(', '〗':')',
-        '〘':'(', '〙':')',
-        '〚':'(', '〛':')',
-        '（':'(', '）':')',
     };
     static KANA = {
         'ア':'a', 'イ':'i', 'ウ':'u', 'エ':'e', 'オ':'o',
@@ -407,7 +389,7 @@ export class ToPhonemic
             }
             if (v.length > 2) {
                 // 複合語で読みが変わる場合 e.g. 川(kawa) → 〜川(gawa)
-                d['$x'] = v[2];
+                d['$x'] = v[2].length > 0 ? v[2] : v[0];
             }
             if (v.length > 3) {
                 d['!x'] = v[3] !== '' ? Number.parseInt(v[3]) - 1 : ACCENT_0;
@@ -1032,7 +1014,7 @@ class Mola
         }
     }
     set_vowel_voiceless(v, next) {
-        if (this.is_voiceless()) {
+        if (this.pitch === 0 && this.is_voiceless()) {
             if (this.v_name === 'i') {
                 if (next === null || next.is_voiceless()) {
                     this.vcd = v;
@@ -1075,10 +1057,10 @@ export class ToSound
             ky: 'eo2v0c 40 v0 10',
             kw: 'o2L5v0c 40 v0 10',
             g: 'o2' + v + 'c 30',
-            gy: 'ef0' + v + 'c 20',
+            gy: 'f0e' + v + 'c 20',
             gw: 'f0L5' + v + 'c 20',
             G: 'o4' + v + 'c7 20 c7 30',
-            Gy: 'ef0' + v + 'c7 20 c7 20',
+            Gy: 'f0e' + v + 'c7 20 c7 20',
             'g~': 'o6n' + v + ' 60',
             'g~y': 'eo6n' + v + ' 60',
             s: 'Fv0c5s 40 ! 30',
