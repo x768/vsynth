@@ -321,7 +321,6 @@ export class TtsPage
             if (!ln.is_loaded()) {
                 await ln.load(this.db);
             }
-            this.update_parameter_ex();
             if (item !== null) {
                 this.push_undo({type:'text', i:item.get_index(), v:item.to_json_object()});
                 item.lang = ln.tag;
@@ -514,6 +513,7 @@ export class TtsPage
             if (!b) nc.enable(false);
             this.param_ext[k] = nc;
         }
+        this.prev_speech_lang = tag;
         this.lang.update_node(this.parameter_ex_node);
     }
 
@@ -781,6 +781,7 @@ export class TtsPage
                 this.param_ext[k].set(item[k]);
             }
             this.tts_language.value = item.lang;
+            this.update_parameter_ex();
         }
     }
     #begin_edit(item) {
