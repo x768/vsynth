@@ -9,7 +9,7 @@
 ### Features
 
 - Speech synthesis software implemented entirely in JavaScript
-- Robot voice that does not use a human voice
+- Robot voice synthesized from a sine wave and white noise
 
 ### Web application
 
@@ -18,8 +18,6 @@ https://x768.github.io/vsynth/
 Works with the PC versions of Chrome and Firefox.
 
 ### Set up an HTTP server locally
-
-example
 
 ```sh
 $ cd docs
@@ -84,7 +82,7 @@ https://github.com/espeak-ng/espeak-ng/
 ### 特徴
 
 - JavaScriptのみで実装した音声合成ソフトウェア
-- 肉声不使用のロボットボイス
+- 正弦波とホワイトノイズから合成したロボットボイス
 
 ### Webアプリ版を使う
 
@@ -93,8 +91,6 @@ https://x768.github.io/vsynth/
 PC版の Chrome / Firefox で動作します。
 
 ### ローカルでhttpサーバーを立てて使う
-
-例
 
 ```sh
 $ cd docs
