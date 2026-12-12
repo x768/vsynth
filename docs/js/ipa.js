@@ -911,10 +911,11 @@ document.addEventListener('DOMContentLoaded', () =>
             });
             cursor.style.left = '0';
             cursor.style.display = 'block';
+            const offsetX = spectrum.offsetLeft;
             function step() {
                 if (t.disabled) {
                     const ticks = player.get_current_time() * SAMPLING_RATE;
-                    cursor.style.left = ((ticks / 32) | 0) + 'px';
+                    cursor.style.left = (offsetX + (ticks / 32) | 0) + 'px';
                     window.requestAnimationFrame(step);
                 }
             }
