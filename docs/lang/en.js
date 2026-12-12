@@ -1120,15 +1120,15 @@ export class ToPhonemic
                 continue;
             }
             if (ch !== '0') {
-                if (group) {
-                    let r = ToPhonemic.NUMBER_GROUP_READING[m - 1];
+                if (group || n === 2) {
+                    let r = n === 2 ? 'hah1n-drahd-' : ToPhonemic.NUMBER_GROUP_READING[m - 1];
                     if (ch > '1') r = r.replace(/-$/, 'z-');
+                    if (ordinal) {
+                        r = r.replace(/-$/, 'th-');
+                        ordinal = false;
+                    }
                     a.unshift(r);
                     group = false;
-                }
-                if (n === 2) {
-                    const r = ch === '1' ? 'hah1n-drahd-' : 'hah1n-drahdz-';
-                    a.unshift(r);
                 }
                 if (n === 0 || n === 2) {
                     const r = ToPhonemic.DIGIT_READING[ch];
@@ -1144,7 +1144,7 @@ export class ToPhonemic
                     }
                 }
                 if (ordinal) {
-                    if ('123'.indexOf(ch) >= 0) {
+                    if ('123'.indexOf(ch) >= 0 && n === 0) {
                         a[0] = ToPhonemic.ORDINAL_READING[ch];
                     } else {
                         a[0] = a[0].replace(/-$/, 'th-');
