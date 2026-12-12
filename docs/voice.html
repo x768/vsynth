@@ -69,7 +69,6 @@
 <div><canvas id="voice-icon" width="32" height="32"></canvas> <input type="text" id="voice-name" value="" autocomplete="off"></div>
 <table>
 <tr><th>Base Pitch</th><td><input type="number" id="voice-pitch" min="50" max="500" value="50" size="5" step="10" data-key="pitch"> Hz</td></tr>
-<tr><th>Flutter</th><td><input type="number" id="voice-flutter" min="0" max="256" value="0" size="5" step="16" data-key="flutter"> / 256</td></tr>
 <tr><th>Fricative</th><td><input type="number" id="voice-fricative" min="0" max="256" value="0" size="5" step="16" data-key="fricative"> / 256</td></tr>
 </table>
 <table>
@@ -80,7 +79,7 @@
 <tr id="voice-formant-a"><th>Freq. Add</th></tr>
 </table>
 <p class="warning" data-res="warning-laud"></p>
-<div><button class="enabled" id="voice-sample-ja" data-res="voice-sample-ja"></button></div>
+<div><button class="enabled" id="voice-sample" data-res="voice-sample"></button></div>
 </div>
 </div>
 
@@ -130,12 +129,12 @@
 <div class="page" id="page-language">
 <div class="page-inner">
 <h1>Interface Language</h1>
-<select id="setting-language" size="6">
+<p><select id="setting-language" size="6">
 <option value="en">English (en)</option>
 <option value="ja">日本語 (ja)</option>
 <option value="zh">简体中文 (zh-Hans)</option>
 <option value="zh-hant">繁體中文 (zh-Hant)</option>
-</select>
+</select></p>
 <p data-res="language-support-info"></p>
 </div>
 </div>

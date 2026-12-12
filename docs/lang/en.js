@@ -2,6 +2,7 @@
 export const PARAMS = {
     speed: 250,
     accent: 260,
+    stress: 5,
 };
 export const EXT_PARAM = [
     ['whisper', {min:0, max:10, step:1, val:0, unit:'/ 10'}],
@@ -1385,7 +1386,7 @@ export class ToSound
             const v2 = this.v_weak[syl.v];
             if (v2) v = v2;
         }
-        const asp = syl.stress !== 0 && syl.onset.length === 1 && 'ptk'.indexOf(syl.onset[0]) >= 0;
+        const asp = syl.stress !== 0 && syl.onset.length === 1 && /^[ptk]$/.test(syl.onset[0]) && syl.coda.length <= 1;
 
         for (const c of syl.onset) {
             const key = this.vwl_to_cns[c];

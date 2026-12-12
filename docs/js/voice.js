@@ -90,7 +90,6 @@ class VoicesPage
         this.voice_icon = document.getElementById('voice-icon');
         this.voice_name = document.getElementById('voice-name');
         this.voice_pitch = document.getElementById('voice-pitch');
-        this.voice_flutter = document.getElementById('voice-flutter');
         this.voice_fricative = document.getElementById('voice-fricative');
 
         this.voice_formant_h = document.getElementById('voice-formant-h');
@@ -183,7 +182,7 @@ class VoicesPage
             this.copy_voice();
         });
 
-        document.getElementById('voice-sample-ja').addEventListener('click', e => {
+        document.getElementById('voice-sample').addEventListener('click', e => {
             const t = e.currentTarget;
             t.disabled = true;
             this.#play_sample(t);
@@ -210,13 +209,13 @@ class VoicesPage
         }
     }
     async #play_sample(button) {
-        const synth = new VoiceSynth(this.get_voice());
         const lang = this.lang.get_speech_lang();
         if (!lang.is_loaded()) {
             await lang.load(this.db);
         }
         const pfn = new lang.ToSound({}).conv(lang.sample_phrase);
-        synth.set_pfn(pfn, lang.params);
+        const synth = new VoiceSynth(this.get_voice(), lang.params);
+        synth.add_pfn(pfn);
         const buf = new Float32Array(synth.get_remaining());
         synth.generate(buf);
         this.player.play(buf).then(() => {
@@ -370,7 +369,6 @@ class VoicesPage
 
         this.voice_name.value = voice.name;
         this.voice_pitch.value = voice.pitch;
-        this.voice_flutter.value = voice.flutter;
         this.voice_fricative.value = voice.fricative;
         VoicesPage.#set_formant_values(this.voice_formant_w, voice.width);
         VoicesPage.#set_formant_values(this.voice_formant_h, voice.height);
@@ -421,7 +419,6 @@ class VoicesPage
     get_voice() {
         return {
             pitch: Number.parseInt(this.voice_pitch.value),
-            flutter: Number.parseInt(this.voice_flutter.value),
             roughness: 1,
             fricative: Number.parseInt(this.voice_fricative.value),
             height: VoicesPage.#get_formant_values(this.voice_formant_h),

@@ -20,6 +20,8 @@ class TtsItem
         this.pitch = obj.pitch;
         this.accent = obj.accent;
         this.volume = obj.volume;
+        this.flutter = obj.flutter;
+        this.stress = obj.stress;
         this.pfn = obj.pfn;
         const ex = speech_langs[this.lang].ext_param;
         for (const [k, prm] of ex) {
@@ -75,6 +77,8 @@ class TtsItem
             pitch: this.pitch + 4800,
             accent: this.accent,
             volume: Math.pow(10, this.volume * 0.1),
+            flutter: this.flutter,
+            stress: this.stress,
         };
     }
     to_json_object() {
@@ -87,6 +91,8 @@ class TtsItem
             pitch: this.pitch,
             accent: this.accent,
             volume: this.volume,
+            flutter: this.flutter,
+            stress: this.stress,
             pfn: this.pfn,
         };
         const ex = speech_langs[this.lang].ext_param;
@@ -107,8 +113,8 @@ class NumberControl
     constructor(root, key, prm) {
         this.num = $e('input', {type:'number', min:prm.min, max:prm.max, step:prm.step, value:prm.val, size:5});
         this.range = $e('input', {type:'range', min:prm.min, max:prm.max, value:prm.val});
-        root.appendChild($e('p', null, $e('span', {'data-res':`tts-${key}`}), ' ', this.num, ` ${prm.unit}`));
-        root.appendChild($e('p', null, this.range));
+        root.appendChild($e('div', null, $e('span', {'data-res':`tts-${key}`}), ' ', this.num, ` ${prm.unit}`));
+        root.appendChild($e('div', null, this.range));
 
         this.num.addEventListener('change', () => {
             this.range.value = this.num.value;
@@ -214,6 +220,8 @@ export class TtsPage
             pitch: new NumberControl(this.parameter_node, 'pitch', {min:-2400, max:2400, step:100, val:0, unit:'cents'}),
             accent: new NumberControl(this.parameter_node, 'accent', {min:0, max:1200, step:20, val:400, unit:'cents'}),
             volume: new NumberControl(this.parameter_node, 'volume', {min:-20, max:0, step:1, val:0, unit:'dB'}),
+            flutter: new NumberControl(this.parameter_node, 'flutter', {min:0, max:256, step:8, val:32, unit:'/ 256'}),
+            stress: new NumberControl(this.parameter_node, 'stress-time', {min:0, max:10, step:1, val:0, unit:'/ 10'}),
         };
         this.param_ext = {};
 
@@ -326,6 +334,7 @@ export class TtsPage
                 item.lang = ln.tag;
                 item.speed = ln.params.speed;
                 item.accent = ln.params.accent;
+                item.stress = ln.params.stress;
                 this.#set_parameters(item);
                 item.clear_text();
                 this.#set_note();
@@ -828,7 +837,7 @@ export class TtsPage
     #set_note_main(items, keep) {
         const list = [];
         for (const item of items) {
-            const pfn = PfnParser.parse(item.pfn);
+            const pfn = PfnParser.parse(item.pfn, 0, null);
             const lang = speech_langs[item.lang];
             list.push({lang:lang.tag, speed:lang.params.speed, pfn});
         }
@@ -857,6 +866,8 @@ export class TtsPage
             accent: lang.params.accent,
             pitch: 0,
             volume: 0, // dB
+            flutter: 32,
+            stress: lang.params.stress,
             pfn: [],
         };
         const ex = lang.ext_param;
@@ -937,8 +948,8 @@ export class TtsPage
         this.player.play_seq(() => {
             const item = sel_items.shift();
             if (!item) return null;
-            const synth = new VoiceSynth(item.voice);
-            synth.set_pfn(item.pfn, item.get_pfn_params());
+            const synth = new VoiceSynth(item.voice, item.get_pfn_params());
+            synth.add_pfn(item.pfn);
             for (const c of synth.get_chunk_list()) {
                 if (c.len > 0) last_chunks.push(c);
             }
@@ -979,8 +990,8 @@ export class TtsPage
         const list = [];
         let filename = '';
         for (const item of sel_items) {
-            const synth = new VoiceSynth(item.voice);
-            synth.set_pfn(item.pfn, item.get_pfn_params());
+            const synth = new VoiceSynth(item.voice, item.get_pfn_params());
+            synth.add_pfn(item.pfn);
             list.push(synth);
             if (filename === '') {
                 filename = TtsPage.#create_filename(this.db.get_filename_single(), 0, item);
@@ -997,8 +1008,8 @@ export class TtsPage
         const list = [];
         for (let i = 0; i < sel_items.length; i++) {
             const item = sel_items[i];
-            const synth = new VoiceSynth(item.voice);
-            synth.set_pfn(item.pfn, item.get_pfn_params());
+            const synth = new VoiceSynth(item.voice, item.get_pfn_params());
+            synth.add_pfn(item.pfn);
             const filename = TtsPage.#create_filename(this.db.get_filename_seq(), i + 1, item);
             const wav = new WavFile(1, 1)
             list.push([new Blob([wav.create([synth])]), filename]);

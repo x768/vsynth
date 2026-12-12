@@ -2,6 +2,7 @@
 export const PARAMS = {
     speed: 480,
     accent: 400,
+    stress: 0,
 };
 export const EXT_PARAM = [
     ['whisper', {min:0, max:10, step:1, val:0, unit:'/ 10'}],

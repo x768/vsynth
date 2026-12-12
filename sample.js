@@ -12,8 +12,8 @@ to_phonemic.load(get_dictionary('dict_ja.txt'));
 const phonemic = to_phonemic.conv(src);
 const pfn = new ja.ToSound({}).conv(phonemic);
 
-const synth = new VoiceSynth(VoiceSynth.default_voice());
-synth.set_pfn(pfn, ja.PARAMS);
+const synth = new VoiceSynth(VoiceSynth.default_voice(), ja.PARAMS);
+synth.add_pfn(pfn);
 
 const wav = new WavFile(1, 1);
 writeFileSync('ohayou.wav', wav.create([synth]));

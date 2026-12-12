@@ -740,7 +740,7 @@ function update_c_info(elem, pfn, lang)
     const m = pfn.match(/r\d?/);
     const vowel = m ? `f5o9v${m[0]} %6 f5o9v` : 'f5o9v';
 
-    const synth = new VoiceSynth(VoiceSynth.default_voice());
+    const synth = new VoiceSynth(VoiceSynth.default_voice(), {speed:180, accent: 600});
     const src_list = [
         ` ${pfn} ${vowel} | %2 p %8 p0 | 10 A %9 A`,
         ' =0.75 .',
@@ -748,7 +748,7 @@ function update_c_info(elem, pfn, lang)
         ` ${pfn} ${vowel} | p %2 p %8 p0 | %9 A`,
         ' =0.25 .',
     ];
-    synth.set_pfn(src_list, {speed:180, accent: 600});
+    synth.add_pfn(src_list);
     const buf = new Float32Array(synth.get_remaining());
     synth.generate(buf);
     return buf;
@@ -785,12 +785,12 @@ function update_v_info(elem, pfn, rhotic, nasalize, lang)
     document.getElementById('xsampa').textContent = xsampa;
     document.getElementById('pfn').textContent = pfn;
 
-    const synth = new VoiceSynth(VoiceSynth.default_voice());
+    const synth = new VoiceSynth(VoiceSynth.default_voice(), {speed:180, accent: 600});
     const src_list = [
         ` ${pfn} %5 ! | %2 p %8 p0 | 10 A %9 A`,
         ' =0.25 .',
     ];
-    synth.set_pfn(src_list, {speed:180, accent: 600});
+    synth.add_pfn(src_list);
     const buf = new Float32Array(synth.get_remaining());
     synth.generate(buf);
     return buf;

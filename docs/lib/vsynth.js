@@ -101,7 +101,6 @@ class Voice
         this.tmp = new Array(N_PEAK_ARRAY);
 
         this.pitch = (voice.pitch * 260) | 0;
-        this.flutter = voice.flutter;
         this.roughness = voice.roughness;
         this.fricative = voice.fricative;
     }
@@ -453,10 +452,11 @@ export class PfnParser
     /**
      * 
      * @param {string[]} src_list 
+     * @param {number} stress_ic 0..1
      * @param {string[]?} errList error message if error occured or null
      * @returns {{cmd:string, fwd:number, off:number, val:object}[]}
      */
-    static parse(src_list, errList) {
+    static parse(src_list, stress_ic, errList) {
         const millisec_t = SAMPLING_RATE / 1000;
         const ret = [];
         const fmt = {};
@@ -526,7 +526,9 @@ export class PfnParser
                     ret.push({cmd:'A', fwd:0, off:0, val:0, term:1});
                     prev_a = ret.length;
                     ret.push({cmd:'A', fwd:1, off:0, val:0, term:0});
-                    PfnParser.#adjust_stress(ret, stress);
+                    if (stress_ic > 0) {
+                        PfnParser.#adjust_stress(ret, stress, stress_ic);
+                    }
                     if (stress.length > 0) {
                         stress = [];
                     }
@@ -592,39 +594,39 @@ export class PfnParser
         return ret;
     }
 
-    static #adjust_stress(ret, stress) {
+    static #adjust_stress(ret, stress, ic) {
         if (stress.length < 3) return;
         let n = 0;
-        let length = 0;
+        let total_len = 0;
 
         for (let i = 0; i < stress.length - 1; i++) {
             const begin = stress[i];
             const end = stress[i + 1];
+            let len = (ret[begin].len + ret[end].len) / 2;
             for (let j = begin + 1; j < end; j++) {
-                if (ret[j].cmd === 'chunk') {
-                    length += ret[j].len;
-                }
+                if (ret[j].cmd === 'chunk') len += ret[j].len;
             }
-            if (length > 0) n++;
+            total_len += len;
+            n++;
         }
         if (n < 2) return;
-        const span = length / n + 1.5;
+        const mean_span = total_len / n;
 
         for (let i = 0; i < stress.length - 1; i++) {
             const begin = stress[i];
             const end = stress[i + 1];
-            let len = 0;
+            let len = (ret[begin].len + ret[end].len) / 2;
+            for (let j = begin + 1; j < end; j++) {
+                if (ret[j].cmd === 'chunk') len += ret[j].len;
+            }
+
+            const r = ic * mean_span / len + (1 - ic);
+            const r2 = Math.sqrt(r);
+            ret[begin].len *= r2;
+            ret[end].len *= r2;
             for (let j = begin + 1; j < end; j++) {
                 if (ret[j].cmd === 'chunk') {
-                    len += ret[j].len;
-                }
-            }
-            if (len > 0) {
-                const r = span / (len + 1.5);
-                for (let j = begin + 1; j < end; j++) {
-                    if (ret[j].cmd === 'chunk') {
-                        ret[j].len *= r;
-                    }
+                    ret[j].len *= r;
                 }
             }
         }
@@ -877,7 +879,6 @@ export class VoiceSynth
     static default_voice() {
         return {
             pitch: 100,
-            flutter: 64,
             fricative: 64,
             roughness: 1,
             height: [260, 256, 240, 232, 200, 200, 256],
@@ -890,12 +891,21 @@ export class VoiceSynth
     /**
      * 
      * @param {object} vp voice profile 
+     * @param {{speed:number, pitch:number, accent:number, volume:number, flutter:number, stress:number}} option
      */
-    constructor(vp) {
+    constructor(vp, option) {
         const WAVEMUL_FACT = 60;
         const N_LOWHARM = 30;
 
         this.voice = new Voice(vp);
+        this.option = {
+            speed: option.speed ?? 360,
+            pitch: option.pitch ?? 4800,
+            accent: option.accent ?? 300,
+            volume: option.volume ?? 1,
+            flutter: option.flutter ?? 32,
+            stress: option.stress ?? 0,
+        };
         this.prm = {};
         for (let c of p_keys) this.prm[c] = new Interpolator(0);
 
@@ -934,19 +944,15 @@ export class VoiceSynth
     /**
      * 
      * @param {string[]} src 
-     * @param {{speed:number, pitch:number, accent:number, volume:number}} option
      */
-    set_pfn(src, option) {
-        const speed = option.speed ?? 360;
-        const pitch = option.pitch ?? 4800;
-        const accent = option.accent ?? 300;
-        const volume = option.volume ?? 1;
-        this.prm.P.set(0, pitch);
+    add_pfn(src) {
+        this.prm.P.set(0, this.option.pitch);
         this.current_pitch = this.#get_current_pitch();
 
-        const cmd = PfnParser.parse(src, null);
-        const chunk_len = SAMPLING_RATE * 60 / speed;
-        const cmd2 = PfnParser.build(cmd, this.cmd_list.at(-1).ticks, chunk_len, Math.sqrt(volume), pitch, accent);
+        const cmd = PfnParser.parse(src, this.option.stress / 10, null);
+        const chunk_len = SAMPLING_RATE * 60 / this.option.speed;
+        const cmd2 = PfnParser.build(cmd, this.cmd_list.at(-1).ticks, chunk_len,
+            Math.sqrt(this.option.volume), this.option.pitch, this.option.accent);
         if (this.cmd_list.length === 1) {
             this.cmd_list = cmd2;
         } else {
@@ -1127,7 +1133,7 @@ export class VoiceSynth
         // add pitch flutter
         const flutter_fac = this.fmt.prm.v > 1 ? VoiceSynth.flutter_factor[(this.fmt.prm.v * 8) | 0] : 1;
         const pitch_val = this.#get_current_pitch();
-        let pitch = pitch_val + (VoiceSynth.flutter_tab[this.flutter_ix] - 0x80) * this.voice.flutter * flutter_fac;
+        let pitch = pitch_val + (VoiceSynth.flutter_tab[this.flutter_ix] - 0x80) * this.option.flutter * flutter_fac * 2;
         if (pitch < 51200) pitch = 51200;       // min pitch, 12.5 Hz  (12.5 << 12)
         if (pitch > 25600000) pitch = 25600000; // max pitch, 6250 Hz
         if (v > 1.5) {  // glottal pitch

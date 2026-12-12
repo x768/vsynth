@@ -55,7 +55,6 @@ p {
 select {
     background: var(--bg-color);
     color: var(--fg-color);
-    margin: 8px 0;
 }
 option {
     padding: 2px 4px;

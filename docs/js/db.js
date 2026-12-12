@@ -133,7 +133,6 @@ export class DataHolder
         return typeof(voice.icon) === 'string' &&
             typeof(voice.name) === 'string' &&
             Number.isFinite(voice.pitch) &&
-            Number.isFinite(voice.flutter) &&
             Number.isFinite(voice.roughness) &&
             Number.isFinite(voice.fricative) &&
             voice.height instanceof Array &&
