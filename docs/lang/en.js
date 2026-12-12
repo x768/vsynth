@@ -1031,7 +1031,7 @@ export class ToPhonemic
                     this.#number_reading(ret, w);
                 }
                 pair = '';
-            } else if (w.startsWith('.')) {
+            } else if (w.startsWith('.') && w.length > 1) {
                 this.#digit_reading(ret, w);
             } else if (/[a-z]/.test(k)) {
                 let v = null;
@@ -1366,11 +1366,11 @@ export class ToSound
             aa: 'f0o' + v + ' %7 !',
         };
         this.v_weak = {
-            iy: 'f7o2' + v + ' %7 !',
+            iy: 'f8o2' + v + ' %7 !',
             ix: 'f5o2' + v + ' %7 !',
             ux: 'f5o2L8' + v + ' %7 !',
             uw: 'f3o2L8' + v + ' %7 !',
-            ih: 'f3o2' + v + ' %7 !',
+            ih: 'f8o2' + v + ' %7 !',
             uh: 'f3o2L8' + v + ' %7 !',
             eh: 'f3o6' + v + ' %7 !',
             ah: 'f5o6' + v + ' %7 !',
