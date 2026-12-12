@@ -1,4 +1,4 @@
-import { SAMPLING_RATE, VoiceSynth } from '../lib/vsynth.js';
+import { SAMPLING_RATE, DEFAULT_VOICE, VoiceSynth } from '../lib/vsynth.js';
 import { parse_dictionary } from '../lib/misc.js';
 import { DataHolder } from './db.js';
 import { WavPlayer } from './player.js';
@@ -104,7 +104,7 @@ class VoicesPage
             const v = {
                 name: 'default',
                 icon: VoicesPage.#create_default_icon(this.voice_icon),
-                ...VoiceSynth.default_voice(),
+                ...DEFAULT_VOICE,
             };
             voices.push(v);
             this.db.save_voice(v, 0);
@@ -255,7 +255,7 @@ class VoicesPage
             const v = {
                 icon: VoicesPage.#create_default_icon(this.voice_icon),
                 name: 'default',
-                ...VoiceSynth.default_voice()
+                ...DEFAULT_VOICE
             };
             this.voices.push(v);
             this.#append(v);

@@ -1,4 +1,4 @@
-import { SAMPLING_RATE, VoiceSynth } from '../lib/vsynth.js';
+import { SAMPLING_RATE, DEFAULT_VOICE, VoiceSynth } from '../lib/vsynth.js';
 import { WavPlayer } from './player.js';
 import { show_spectrum } from './spectrum.js';
 
@@ -740,7 +740,7 @@ function update_c_info(elem, pfn, lang)
     const m = pfn.match(/r\d?/);
     const vowel = m ? `f5o9v${m[0]} %6 f5o9v` : 'f5o9v';
 
-    const synth = new VoiceSynth(VoiceSynth.default_voice(), {speed:180, accent: 600});
+    const synth = new VoiceSynth(DEFAULT_VOICE, {speed:180, accent: 600});
     const src_list = [
         ` ${pfn} ${vowel} | %2 p %8 p0 | 10 A %9 A`,
         ' =0.75 .',
@@ -785,7 +785,7 @@ function update_v_info(elem, pfn, rhotic, nasalize, lang)
     document.getElementById('xsampa').textContent = xsampa;
     document.getElementById('pfn').textContent = pfn;
 
-    const synth = new VoiceSynth(VoiceSynth.default_voice(), {speed:180, accent: 600});
+    const synth = new VoiceSynth(DEFAULT_VOICE, {speed:180, accent: 600});
     const src_list = [
         ` ${pfn} %5 ! | %2 p %8 p0 | 10 A %9 A`,
         ' =0.25 .',

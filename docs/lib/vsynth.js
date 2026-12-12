@@ -10,6 +10,16 @@ const N_HARMONIC_PEAKS = 5;
 const p_keys = "APv";
 const fmt_keys = "feoLrancs";
 
+export const DEFAULT_VOICE = {
+    pitch: 100,
+    fricative: 64,
+    roughness: 1,
+    height: [260, 256, 240, 232, 200, 200, 256],
+    width: [294, 256, 256, 320, 342, 342, 256],
+    freq: [256, 256, 256, 256, 256, 256, 256],
+    freqadd: [0, 0, 0, 0, 0, 0, 0],
+};
+
 class Voice
 {
     static #diff(f1, f2) {
@@ -870,22 +880,6 @@ export class VoiceSynth
         for (let i = 0; i < 49; i++) {
             VoiceSynth.freq_tab[i] = Math.pow(2, i / 48);
         }
-    }
-
-    /**
-     * Returns default male voice.
-     * @returns {object} voice profile
-     */
-    static default_voice() {
-        return {
-            pitch: 100,
-            fricative: 64,
-            roughness: 1,
-            height: [260, 256, 240, 232, 200, 200, 256],
-            width: [294, 256, 256, 320, 342, 342, 256],
-            freq: [256, 256, 256, 256, 256, 256, 256],
-            freqadd: [0, 0, 0, 0, 0, 0, 0],
-        };
     }
 
     /**
