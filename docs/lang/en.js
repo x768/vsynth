@@ -13,6 +13,9 @@ export const SAMPLE_PHRASE = 'hah-low1-eh1v-riy-wah2n ';
 export class ToPhonemic
 {
     constructor() {
+        this.count = 0;
+        this.alias = new Map();
+        this.dic = new Map();
     }
 
     static is_upper(c) {
@@ -22,36 +25,43 @@ export class ToPhonemic
         return c >= 0x61 && c <= 0x7A;
     }
     static is_alpha_or_apos(c) {
-        return (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A) || c == 0x27;
+        return (c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A) || c === 0x27;
     }
     static is_digit(c) {
         return c >= 0x30 && c <= 0x39;
     }
 
     static LATIN_READING = {
-        A:['ey1'], B:['b', 'iy1'], C:['s', 'iy1'], D:['d', 'iy1'], E:['iy1'], F:['eh1', 'f'], G:['jh', 'iy1'],
-        H:['ey1', 'ch'], I:['ay1'], J:['jh', 'ey1'], K:['k', 'ey1'], L:['eh1', 'l'], M:['eh1', 'm'], N:['eh1', 'n'],
-        O:['ow1'], P:['p', 'iy1'], Q:['k', 'y', 'uw1'], R:['aa1', 'r'], S:['eh1', 's'], T:['t', 'iy1'], U:['y', 'uw1'],
-        V:['v', 'iy1'], W:['d', 'ah1', 'b', 'ah', 'l', 'y', 'uw'], X:['eh1', 'k', 's'], Y:['w', 'ay1'], Z:['z', 'iy1'],
+        A:'ey1-', B:'biy1-', C:'siy1-', D:'diy1-', E:'iy1-', F:'eh1f-', G:'jhiy1-',
+        H:'ey1ch-', I:'ay1-', J:'jh-ey1-', K:'key1-', L:'eh1l-', M:'eh1m-', N:'eh1n-',
+        O:'ow1-', P:'piy1-', Q:'kyuw1-', R:'aa1r-', S:'eh1s-', T:'tiy1-', U:'yuw1-',
+        V:'viy1-', W:'dah1-bahl-yuw-', X:'eh1ks-', Y:'way1-', Z:'ziy1-',
     };
+    static DIGIT_READING = {
+        '0':'zih1-row-', '1':'wah1n-', '2':'tuw1-', '3':'thriy1-', '4':'fao1r-',
+        '5':'fay1v-', '6':'sih1ks-', '7':'seh1-vahn-', '8':'ey1t-', '9':'nay1n-',
+        '.':'poynt-',
+    };
+    static ORDINAL_READING = {
+        '1':'fer1st-', '2':'seh1-kahnd-', '3':'ther1d-',
+    };
+    static NUMBER_10_READING = {
+        '10':'teh1n-', '11':'ih-leh1-vahn-','12':'tweh1lv-', '13':'ther-tiy1n-', '14':'faor-tiy1n-',
+        '15':'fihf-tiy1n-', '16':'sihks-tiy1n-', '17':'seh2-vahn-tiy1n-', '18':'ey-tiy1n-', '19':'nayn-tiy1n-',
+        '20':'tweh1n-tiy-', '30':'ther1-diy2-', '40':'fao1r-tiy-', '50':'fih1f-tiy-',
+        '60':'sih1k-stiy-', '70':'seh1-vahn-tiy-', '80':'ey1-tiy-', '90':'nay1n-tiy-',
+    };
+    static NUMBER_GROUP_READING = [
+        'thaw1-zahnd-', 'mih1l-yahn-', 'bih1l-yahn-', 'trih1l-yahn-',
+    ];
 
     load(dic) {
         this.count = 0;
-        this.alias = {
-            ',':'.',
-            '!':'.',
-            '?':'.',
-            ':':'.',
-            ';':'.',
-            '(':'.',
-            ')':'.',
-            '[':'.',
-            ']':'.',
-        };
-        this.dic = new Map();
+        this.dic.clear();
+        this.alias.clear();
 
         for (const row of dic[0]) {
-            this.alias[row.s] = row.d;
+            this.alias.set(row.s, row.d);
             this.count++;
         }
         for (const row of dic[1]) {
@@ -79,15 +89,26 @@ export class ToPhonemic
                 } else {
                     ret.push(w.join(''));
                 }
-            } else if (ToPhonemic.is_digit(ch)) {
+            } else if (ToPhonemic.is_digit(ch) || ch === 0x2E) {
                 const begin = i;
-                while (i < src.length && ToPhonemic.is_digit(src.charCodeAt(i))) {
+                i++;
+                while (i < src.length) {
+                    const cd = src.charCodeAt(i);
+                    // 0-9 , -
+                    if (!ToPhonemic.is_digit(cd) && cd !== 0x2C && cd !== 0x2D) break;
                     i++;
                 }
                 ret.push(src.substring(begin, i));
-            } else if (ch > 0x20 && ch !== 0x2D) {
+                if (ch !== 0x2E) {
+                    const suffix = src.substring(i, i + 2);
+                    if (suffix === 'st' || suffix === 'nd' || suffix === 'rd' || suffix === 'th') {
+                        ret[ret.length - 1] += 't';
+                        i += 2;
+                    }
+                }
+            } else if (ch > 0x20 && ch !== 0x2D) { // !== '-'
                 const c = src[i];
-                ret.push(this.alias[c] ?? src[i]);
+                ret.push(this.alias.get(c) ?? src[i]);
                 i++;
             } else {
                 i++;
@@ -573,7 +594,7 @@ export class ToPhonemic
                 break;
             case 'oe':
                 if (cur.s) {
-                    if (next.v === '$' || next.t === 'c' && src[i + 2].v == '$') {
+                    if (next.v === '$' || next.t === 'c' && src[i + 2].v === '$') {
                         ret.push('ow' + cur.s);
                     } else {
                         ret.push('iy' + cur.s);
@@ -722,7 +743,7 @@ export class ToPhonemic
                     i++;
                 } else if (prev.t === 'v' && next.t === 'v' && next.v !== 'ed') {
                     ret.push('z');
-                } else if (!cur.s && next.v == 'i') {
+                } else if (!cur.s && next.v === 'i') {
                     if (prev.t === 'v') {
                         ret.push('zh');
                         i++;
@@ -996,14 +1017,24 @@ export class ToPhonemic
         let pair = '';
         let prev = '';
         let prev_k = '';
+
         for (const w of src) {
-            let v = null;
-            let w1 = null;
             const k = w.toLowerCase();
             if (/^[A-Z]$/.test(w)) {
-                v = ToPhonemic.LATIN_READING[w];
+                ret.push(ToPhonemic.LATIN_READING[w]);
                 pair = '';
+            } else if (/^[0-9]/.test(w)) {
+                if (w.startsWith('0') && w.indexOf('.') < 0) {
+                    this.#digit_reading(ret, w);
+                } else {
+                    this.#number_reading(ret, w);
+                }
+                pair = '';
+            } else if (w.startsWith('.')) {
+                this.#digit_reading(ret, w);
             } else if (/[a-z]/.test(k)) {
+                let v = null;
+                let w1;
                 if ((w1 = this.dic.get(`${pair}-${k}`))) {
                     v = w1.v;
                     ret.pop();
@@ -1052,26 +1083,95 @@ export class ToPhonemic
                         pair = k;
                     }
                 }
+                if (!v) {
+                    const w2 = this.#word_to_char(k);
+                    v = this.#char_to_arpabet(w2);
+                }
+                if (prev === 'the' && vowel.test(v[0])) {
+                    ret[ret.length - 1] = 'dhih-';
+                } else if (prev === 'to' && !vowel.test(v[0])) {
+                    ret[ret.length - 1] = 'tah-';
+                } else if (prev_k !== '') {
+                    ret[ret.length - 1] = ret.at(-1).replaceAll('1', '');
+                }
+                ret.push(this.#to_syllable(v).join('-') + '-');
+                prev = k;
+                prev_k = w1 ? w1.k : '';
             } else {
                 ret.push(' ');
                 continue;
             }
-            if (!v) {
-                const w2 = this.#word_to_char(k);
-                v = this.#char_to_arpabet(w2);
-            }
-            if (prev === 'the' && vowel.test(v[0])) {
-                ret[ret.length - 1] = 'dhih-';
-            } else if (prev === 'to' && !vowel.test(v[0])) {
-                ret[ret.length - 1] = 'tah-';
-            } else if (prev_k !== '') {
-                ret[ret.length - 1] = ret.at(-1).replaceAll('1', '');
-            }
-            ret.push(this.#to_syllable(v).join('-') + '-');
-            prev = k;
-            prev_k = w1 ? w1.k : '';
         }
         return ret;
+    }
+    #number_reading(ret, src) {
+        const a = [];
+        let n = 0;
+        let m = 0;
+        let group = false;
+        let ordinal = false;
+        let prev_ch = '';
+        for (let i = src.length - 1; i >= 0; i--) {
+            const ch = src[i];
+            if (ch === ',') continue;
+            if (ch === 't') {
+                ordinal = true;
+                continue;
+            }
+            if (ch !== '0') {
+                if (group) {
+                    let r = ToPhonemic.NUMBER_GROUP_READING[m - 1];
+                    if (ch > '1') r = r.replace(/-$/, 'z-');
+                    a.unshift(r);
+                    group = false;
+                }
+                if (n === 2) {
+                    const r = ch === '1' ? 'hah1n-drahd-' : 'hah1n-drahdz-';
+                    a.unshift(r);
+                }
+                if (n === 0 || n === 2) {
+                    const r = ToPhonemic.DIGIT_READING[ch];
+                    a.unshift(r);
+                } else {
+                    if (ch === '1') {
+                        if (prev_ch !== '0') a.shift();
+                        const r = ToPhonemic.NUMBER_10_READING[`${ch}${prev_ch}`];
+                        a.unshift(r);
+                    } else {
+                        const r = ToPhonemic.NUMBER_10_READING[`${ch}0`];
+                        a.unshift(r);
+                    }
+                }
+                if (ordinal) {
+                    if ('123'.indexOf(ch) >= 0) {
+                        a[0] = ToPhonemic.ORDINAL_READING[ch];
+                    } else {
+                        a[0] = a[0].replace(/-$/, 'th-');
+                    }
+                    ordinal = false;
+                }
+            }
+            n++;
+            if (n > 2) {
+                n = 0;
+                m++;
+                if (m < ToPhonemic.NUMBER_GROUP_READING.length) {
+                    group = true;
+                }
+            }
+            prev_ch = ch;
+        }
+        for (let i = 0; i < a.length; i++) {
+            ret.push(a[i]);
+        }
+    }
+    #digit_reading(ret, src) {
+        const a = [];
+        for (const ch of src) {
+            const c = ToPhonemic.DIGIT_READING[ch];
+            if (c) a.push(c);
+        }
+        return ret.push(a.join(''));
     }
 
     conv(src) {
@@ -1126,9 +1226,9 @@ class Syllable
         const len = this.onset.length + this.coda.length + (this.stress === 1 ? 2 : 0);
         if (len <= 1) {
             if (this.stress === 0) s += ' =0.8'
-        } else if (len <= 3) {
+        } else if (len <= 2) {
             // do nothing
-        } else if (len <= 4) {
+        } else if (len <= 3) {
             s += ' =1.2';
         } else {
             s += ' =1.4';
@@ -1248,8 +1348,8 @@ export class ToSound
             ix: 'f5' + v + ' %7 !',
             ux: 'f5L8' + v + ' %7 !',
             uw: 'f0L8' + v + ' %7 !',
-            ih: 'f8o2' + v + ' %7 !',
-            uh: 'f2o2L8' + v + ' %7 !',
+            ih: 'f8o1' + v + ' %7 !',
+            uh: 'f2o1L8' + v + ' %7 !',
             ey: 'fo4' + v + ' %7 f8o2' + v,
             ow: 'o4L8' + v + ' %7 f0L8' + v,
             ax: 'f5o5' + v + ' %7 !',

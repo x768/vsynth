@@ -1,3 +1,19 @@
+,|.
+!|.
+?|.
+:|.
+;|.
+(|.
+)|.
+[|.
+]|.
+#|hash
+$|doller
+%|percent
+@|at
+=|equal
++|plus
+-|minus
 =
 cuse||k y uw1 z
 em||ah m
