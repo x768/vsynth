@@ -585,6 +585,7 @@ $|n|doru|1
 いすず|n|isuzu
 いそg|v|iso
 いた|n=|ita
+いたr|v|ita|2
 いたずら|n=|itazura
 いただk|v|itada|0
 いつつ|n=|itsutsu|2
@@ -594,6 +595,7 @@ $|n|doru|1
 いない|n=|inai
 いなかった|n=|inakatta|2
 いばr|v|iba
+いまs|v|ima|2
 いました|n=|imashita|2
 いましめ|v|imashime
 います|n=|imasu|2
@@ -643,6 +645,7 @@ $|n|doru|1
 おもむろ|n=|omomuro
 およb|v|oyo|0
 およそ|n=|oyoso
+および|x<|oyobi|1
 おらず|n=|orazu|1
 おり|n=|ori|1
 おる|n=|oru|1
@@ -661,6 +664,8 @@ $|n|doru|1
 かなり|n=|kanari|1
 かね|v|kane
 かの|n=|kano|1
+から|x<|kara
+が|x<|ga
 きざs|v|kiza
 きたる|n=|kitaru|2
 きのう|n=|kinoo|2
@@ -671,7 +676,7 @@ $|n|doru|1
 くしゃみ|n=|kushami|2
 くださr|v|kudasa
 ください|v|kudasai|3
-くん|n|kun
+くん|x<|kun
 こr|v|ko
 ここのつ|n=|kokonotsu|2
 こと|n=|koto|2
@@ -694,11 +699,11 @@ $|n|doru|1
 さげr|v|sage
 さしたる|n=|sashitaru|1
 さっそう|n=|sassoo
-さま|n|sama
+さま|x<|sama
 さようなら|n=|sayoonara
 さらなる|n=|saranaru|1
 さらに|n=|sarani|1
-さん|n|san
+さん|x<|san
 したがw|v|shitaga|0
 して|v|shite
 しない|n=|shinai
@@ -706,6 +711,9 @@ $|n|doru|1
 しのg|v|shino
 しばしば|n=|shibashiba|1
 しまs|v|shima
+しました|n|shimashita|2
+します|n|shimasu|2
+しません|n|shimasen|2
 しめr|v|shime
 しゃべr|v|shabe
 すk|v|su
@@ -719,6 +727,7 @@ $|n|doru|1
 そなw|v|sona
 その|n=|sono
 それ|n=|sore
+それぞれ|n=|sorezore|2
 それら|n=|sorera|2
 そんな|n=|sonna
 たいした|n=|taishita|1
@@ -739,7 +748,7 @@ $|n|doru|1
 ちいさi|v|chiisa
 ちっさi|v|chissana
 ちっちゃi|v|chitchana
-ちゃん|n|chan
+ちゃん|x<|chan
 っぽい|n|ppoi|2
 ついて|n=|tsuite|1
 つかえ|v|tsukae
@@ -747,6 +756,7 @@ $|n|doru|1
 つぐなw|v|tsuguna
 つとめr|v|tsutome
 つのr|v|tsuno
+で|x<|de
 でr|v|de
 できた|n=|dekita|1
 できて|n=|dekite|1
@@ -755,9 +765,12 @@ $|n|doru|1
 できます|v|dekimasu|3
 できません|v|dekimasen|4
 できる|n=|dekiru|2
-です|n=|desu|1
-では|n=|dewa|1
+でした|x<|deshita
+でしょう|x<|deshoo
+です|x<|desu
+では|x<|dewa
 でも|v|demo|1
+と|x<|to
 とm|v|to
 とr|v|to
 とぼしi|v|toboshi
@@ -769,8 +782,13 @@ $|n|doru|1
 どれ|n=|dore|1
 どんな|n=|donna|1
 なk|v|na|1
+ない|n|nai|1
+なか|n|naka|1
 なかった|n=|nakatta|1
 なかば|n=|nakaba
+なき|n|naki|1
+なく|n|naku|1
+なけ|n|nake|1
 など|n=|nado|1
 ななつ|n=|nanatsu|2
 なに|n=|nani|1
@@ -779,6 +797,8 @@ $|n|doru|1
 ならb|v|nara|0
 ならぬ|n=|naranu|2
 なん|n=|nan|1
+に|x<|ni
+にて|x<|nite
 にわか|n=|niwaka|1
 ねがw|v|nega
 ねじr|v|neji
@@ -787,10 +807,12 @@ $|n|doru|1
 ねじ伏せ|v|nejifuse
 ねじ切r|v|nejiki
 ねじ曲げ|v|nejimage
+の|x<|no
 のm|v|no
 のr|v|no
-のみ|n=|nomi|1
+のみ|x<|nomi|1
 のろw|v|noro
+は|x<|wa
 はいr|v|hai|1
 はかなi|v|hakana
 はじまr|v|hajima|0
@@ -810,13 +832,20 @@ $|n|doru|1
 ふくm|v|fuku
 ふたつ|n=|futatsu
 ふとした|n=|futoshita|1
+へ|x<|e
 ほう|n=|hoo|1
 ほか|n=|hoka
 ほのか|n=|honoka|1
 ぽい|n=|poi|1
 まさか|n=|masaka|1
+ました|n|mashita|1
+ましょう|n|mashoo|2
+ます|n|masu|1
+ません|n|masen|2
 また|n=|mata|2
+または|n=|matawa|2
 まつげ|n=|matsuge|1
+まで|x<|made
 まなこ|n=|manako|1
 まぶしi|v|mabushi
 まぶた|n=|mabuta|1
@@ -852,6 +881,7 @@ $|n|doru|1
 よい|n=|yoi|1
 よう|n=|yoo|1
 よっつ|n=|yottsu|3
+より|x<|yori
 よろこb|v|yoroko
 よろしk|v|yoroshi|0
 わr|v|wa
@@ -861,6 +891,7 @@ $|n|doru|1
 わたくし|n=|watakushi
 わたし|n=|watashi
 わるi|v|waru
+を|x<|o
 アイアン|n|aian|1
 アイガモ|n|aigamo
 アイス|n|aisu|1
@@ -899,7 +930,7 @@ $|n|doru|1
 アジェンダ|n|ajenda|2
 アジサイ|n|ajisai
 アジト|n|ajito|1
-アジャスト|n|ajasuto
+アジャスト|n|ajasuto|2
 アスナロ|n|asunaro
 アスパラ|n|asupara
 アスピリン|n|asupirin
@@ -921,7 +952,6 @@ $|n|doru|1
 アタッシェ|n|atasshe|2
 アタッチメント|n|atatchimento|2
 アダプタ|n|adaputa|2
-アダプター|n|adaputaa|2
 アダルト|n|adaruto|2
 アッパー|n|appaa|1
 アップ|n|appu|1
@@ -944,7 +974,6 @@ $|n|doru|1
 アドレッシング|n|adoresshingu|3
 アドレナリン|n|adorenarin
 アナウンサ|n|anaunsa|3
-アナウンサー|n|anaunsaa|3
 アナウンス|n|anaunsu|3
 アナグマ|n|anaguma
 アナゴ|n|anago
@@ -3392,6 +3421,7 @@ $|n|doru|1
 リモコン|n|rimokon
 リュック|n|ryukku|1
 リラックス|n|rirakkusu|2
+リリース|n|ririisu|2
 リンカ|n|rinka
 リンク|n|rinku|1
 リング|n|ringu|1
@@ -15555,6 +15585,7 @@ $|n|doru|1
 大|s|dai|1
 大い|v=|ooi|1
 大き|v|ooki
+大きな|v|ookina|1
 大丈夫|n=|daijoobu|3
 大上段|n=|daijoodan
 大串|n|oogushi
@@ -16880,7 +16911,7 @@ $|n|doru|1
 孤軍|n|kogun|1
 孤高|n|kokoo
 孥|s|do
-学|s|gaku|1
+学|s<|gaku|1||0
 学b|v|mana
 学事|n|gakuji
 学会|n|gakkai
@@ -20621,7 +20652,7 @@ $|n|doru|1
 弊誌|n|heeshi|1
 弊風|n|heefuu
 弋|s|yoku|1
-式|s|shiki|1|shiki
+式|s<|shiki|1|shiki
 式三番|n|shikisanba
 式事|n|shikiji
 式典|n|shikiten
@@ -22086,7 +22117,7 @@ $|n|doru|1
 急霰|n|kyuusan
 急須|n|kyuusu
 急騰|n|kyuutoo
-性|s|see|1
+性|s<|see|1||0
 性交|n|seekoo
 性分|n|shoobun
 性別|n|seebetsu
@@ -37198,7 +37229,8 @@ $|n|doru|1
 矩尺|n|kanejaku
 矩形|n|kukee
 短|s|tan|1
-短か|v|mijika
+短i|v|mijika
+短かi|v|mijika
 短信|n|tanshin
 短兵急|n|tanpeekyuu
 短冊|n|tanzaku
@@ -53160,13 +53192,12 @@ $|n|doru|1
 魔除|n|mayoke
 魚|s|sakana
 魚介|n|gyokai
-魚介類|n|gyokairui
+魚介類|n|gyokairui|2
 魚住|n|uozumi|2
 魚体|n|gyotai
-魚価|n|gyoka
 魚偏|n|uohen
 魚子|n|nanako
-魚市場|n|uoichiba
+魚市場|n|uoichiba|3
 魚心|n|uogokoro
 魚拓|n|gyotaku
 魚探|n|gyoshin
@@ -53191,7 +53222,7 @@ $|n|doru|1
 魚谷|n|uotani|2
 魚道|n|gyodoo
 魚雷|n|gyorai
-魚類|n|gyorui
+魚類|n|gyorui|1
 魚鱗|n|gyorin
 魯|s|ro|1
 魳|s|kamasu
@@ -53200,9 +53231,9 @@ $|n|doru|1
 鮃|s|hirame
 鮎|s|ayu|1
 鮑|s|awabi|1
-鮑魚|n|hoogyo
+鮑魚|n|hoogyo|1
 鮒|s|funa|1
-鮟鱇|n|ankoo
+鮟鱇|n|ankoo|1
 鮨|s|sushi|2
 鮨詰|n|sushizume
 鮪|s|maguro
@@ -53219,7 +53250,7 @@ $|n|doru|1
 鮮肉|n|senniku
 鮮血|n|senketsu
 鮮鋭|n|sen'ee
-鮮魚|n|sengyo
+鮮魚|n|sengyo|1
 鮮麗|n|senree
 鯉|s|koi|1
 鯉口|n|koiguchi
@@ -53235,7 +53266,7 @@ $|n|doru|1
 鯨波|n|geeha
 鯨蝋|n|geeroo
 鯨骨|n|geekotsu
-鯨鬚|n|kujirahige
+鯨鬚|n|kujirahige|3
 鯰|s|namazu
 鯵|s|aji|1
 鯵坂|n|ajisaka|2
@@ -53244,7 +53275,7 @@ $|n|doru|1
 鰊|s|nishin|1
 鰌|s|dojoo
 鰐|s|wani|1
-鰐口|n|waniguchi
+鰐口|n|waniguchi|2
 鰐鮫|n|wanizame
 鰓|s|era|2
 鰕|s|ka|1

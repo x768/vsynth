@@ -12,6 +12,7 @@ export const EXT_PARAM = [
 export const SAMPLE_PHRASE = 'miNAsankoNNICHIWA ';
 
 const ACCENT_0 = -2;
+const ACCENT_LAST = -3;
 
 class Word
 {
@@ -23,7 +24,7 @@ class Word
         // c:combined noun
         // v:verb V:verb noun
         // s:single kanji
-        // p:proper
+        // x:suffix
         // z:hiragana(no dic), Z:katakana(no dic)
         // 1:digit
         // 0:digit group (十、百、千)
@@ -39,7 +40,7 @@ class Word
         } else {
             this.a = [];
         }
-        this.accent = accent;
+        this.accent = accent === ACCENT_LAST ? this.a.length - 1 : accent;
         const b = type.length >= 2 ? type[1] : '';
         this.left = b === '<' || b === '';
         this.right = b === '>' || b === '';
@@ -138,6 +139,11 @@ class Word
         case 'VV':
             this.accent = ACCENT_0;
             break;
+        case 'Zx':
+        case 'nx':
+        case 'sx':
+            this.#keep_accent(w2);
+            break;
         case '11':
             this.accent = 2;
             this.type = '2';
@@ -213,9 +219,7 @@ class Word
 export class ToPhonemic
 {
     static ALIAS = {
-        ',':' ',
-        '　':' ', '・':' ',
-        '、':' ', '。':' ',
+        '・':' ', '、':' ', '。':' ',
     };
     static KANA = {
         'ア':'a', 'イ':'i', 'ウ':'u', 'エ':'e', 'オ':'o',
@@ -276,7 +280,7 @@ export class ToPhonemic
         '5':[ACCENT_0, 'go'], '6':[ACCENT_0, 'ro', 'ku'], '7':[0, 'na', 'na'], '8':[ACCENT_0, 'ha', 'chi'], '9':[0, 'kyu', 'u'],
     };
     static NUMBER_GROUP_READING = [
-        [0, 'ju', 'u'], [ACCENT_0, 'hya', 'ku'], [0, 'se', 'n'], [0, 'ma', 'n'], [ACCENT_0, 'o', 'ku'], [ACCENT_0, 'cho', 'o'], [ACCENT_0, 'ke', 'e'],
+        [0, 'ju', 'u'], [ACCENT_0, 'hya', 'ku'], [0, 'se', 'n'], [0, 'ma', 'n'], [ACCENT_0, 'o', 'ku'], [ACCENT_0, 'cho', 'o'], [ACCENT_0, 'ke', 'e'], [ACCENT_0, 'ga', 'i'],
     ];
 
     static is_kanji(c) {
@@ -415,6 +419,10 @@ export class ToPhonemic
             const cd = c.charCodeAt(0);
             const upper = ToPhonemic.is_upper(cd);
             const lower = ToPhonemic.is_lower(cd);
+
+            if (prev_ch === ',' && (cd < 0x30 || cd > 0x39)) {
+                ret.push(' ');
+            }
             if (upper || lower) {
                 if (lower && !prev_upper && !prev_lower) {
                     ret.push(String.fromCharCode(cd - 0x20));
@@ -432,7 +440,10 @@ export class ToPhonemic
             } else if (c === 'ゞ' || c === 'ヾ') {
                 ret.push(ToPhonemic.#to_voiced_kana(prev_ch));
             } else if (cd >= 0x0391 && cd <= 0x03A9) {
+                // Greeks
                 ret.push(String.fromCharCode(cd + 0x20));
+            } else if (cd === 0x2C) {
+                // do nothing
             } else {
                 const ch = this.alias[c];
                 if (ch) {
@@ -499,7 +510,7 @@ export class ToPhonemic
                                     if ('!' in d3) {
                                         accent = d3['!'];
                                     } else if (c === 'い') {
-                                        accent = k - i;
+                                        accent = ACCENT_LAST;
                                     } else {
                                         accent = 0;
                                     }
@@ -511,7 +522,7 @@ export class ToPhonemic
                                     if ('!' in d3) {
                                         accent = d3['!'];
                                     } else {
-                                        accent = k - i;
+                                        accent = ACCENT_LAST;
                                     }
                                 }
                                 break;
@@ -583,10 +594,6 @@ export class ToPhonemic
                             new_ch = c2;
                         }
                     }
-                } else if (ch === 'は') {
-                    new_ch = 'wa';
-                } else if (ch === 'へ') {
-                    new_ch = 'e';
                 } else {
                     const a = ToPhonemic.KANA[kc];
                     if (a) {
@@ -641,7 +648,7 @@ export class ToPhonemic
                     const c = src[i].charCodeAt(0);
                     if (c === 0x2D) { // -
                         digits = true;
-                    } else if (!ToPhonemic.is_digit(c)) {
+                    } else if (!ToPhonemic.is_digit(c) && c !== 0x2C) {
                         break;
                     }
                     i++;
@@ -792,6 +799,8 @@ export class ToPhonemic
             } else if (ch === '.') {
                 ret.push(new Word('z', ['te', 'n']));
                 odd = false;
+            } else if (ch === ',') {
+                // ignore
             } else {
                 const r = ToPhonemic.DIGIT_READING[ch];
                 const a = r.slice(1);
@@ -821,59 +830,6 @@ export class ToPhonemic
                     }
                 }
                 c2 = c;
-            }
-            if ((word.type === 'v' || word.type === 'V' || word.type === 'z') && word.accent === ACCENT_0) {
-                let len = word.a.length;
-                let i = len - 1;
-                if (word.a[i] === 'ka' || word.a[i] === 'to' || word.a[i] === 'ne' || word.a[i] === 'no' || word.a[i] === 'yo' || word.a[i] === 'wa') {
-                    i--;
-                    len--;
-                }
-                if (i >= 2) {
-                    const c3 = word.a[i - 1];
-                    switch (word.a[i]) {
-                    case 'o':
-                        if (c3 === 'sho') {
-                            // しょう
-                            word.accent = len - 2;
-                        }
-                        break;
-                    case 'su':
-                        if (c3 === 'de') {
-                            // です
-                            word.accent = len - 3;
-                        } else if (c3 === 'ma') {
-                            // ます
-                            word.accent = len - 2;
-                        }
-                        break;
-                    case 'ta':
-                        if (c3 === 'shi') {
-                            // した
-                            word.accent = len - 3;
-                        }
-                        break;
-                    case 'n':
-                        word.accent = len - 2;
-                        break;
-                    case 'ri':
-                    case 'ru':
-                    case 're':
-                        if (c3 === 'a' || c3 === 'na') {
-                            // ある/なる
-                            word.accent = len - 2;
-                        }
-                        break;
-                    }
-                    if (word.accent === ACCENT_0) {
-                        for (let j = i; j >= 2; j--) {
-                            if (word.a[j] === 'no') {
-                                word.accent = j - 1;
-                                break;
-                            }
-                        }
-                    }
-                }
             }
             word2 = word;
         }
