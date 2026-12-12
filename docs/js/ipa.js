@@ -587,7 +587,7 @@ const resources = {
         o8: [1, '次开'],
         o:  [1, '开'],
     },
-    'zh-Hant': {
+    'zh-hant': {
         title: '附音訊的國際音標圖表',
         ipa: [0, '國際音標'],
         pfn: [0, '語音特徵記譜'],
@@ -697,7 +697,7 @@ const option = {
         separator: '',
         capitalize: false,
     },
-    'zh-Hant':  {
+    'zh-hant':  {
         dir: 'ltr',
         separator: '',
         capitalize: false,
@@ -828,13 +828,13 @@ function update_text(lang)
 }
 function get_default_lang()
 {
-    const zh_hant = [
-        'zh-tw', 'zh-hk', 'zh-mo'
-    ];
-    for (const ln of window.navigator.languages) {
+    const zh_hant = ['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'];
+    const locales = window.location.hash !== '' ? [window.location.hash.substring(1)] : window.navigator.languages
+
+    for (const ln of locales) {
         const k = ln.toLowerCase();
         if (zh_hant.indexOf(k) >= 0) {
-            return 'zh-Hant';
+            return 'zh-hant';
         }
         const s = k.split('-')[0];
         if (s in option) {
@@ -890,9 +890,16 @@ document.addEventListener('DOMContentLoaded', () =>
         }
     });
     language.addEventListener('change', () => {
+        window.location.hash = `#${language.value}`;
         update_text(language.value);
         select_cell(selected_cell, false);
     })
+    window.addEventListener('hashchange', () => {
+        language.value = get_default_lang();
+        update_text(language.value);
+        select_cell(selected_cell, false);
+    });
+
     play_btn.addEventListener('click', e => {
         if (wavebuf) {
             const t = e.currentTarget;

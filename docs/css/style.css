@@ -90,7 +90,7 @@ path.border {
 path.graph {
     stroke: var(--fg-color);
 }
-#language-select {
+#language {
     width: 1200px;
     margin: auto;
     text-align: end;

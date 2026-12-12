@@ -35,7 +35,7 @@ function get_default_lang()
             return 'zh-hant';
         }
         const s = k.split('-')[0];
-        if (LANG_KEYS.indexOf(s)) {
+        if (LANG_KEYS.indexOf(s) >= 0) {
             return s;
         }
     }
@@ -194,35 +194,34 @@ function create_not_translated_msg(lang)
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    let lang = get_default_lang();
-    const select = document.getElementById('language');
-    init_language_select(lang, select);
-    const lang_list = select.dataset.list.split(',');
+    const language = document.getElementById('language');
+    const lang_select = document.createElement('select');
+    language.appendChild(lang_select);
+    const lang_list = language.dataset.list.split(',');
+
+    init_language_select(get_default_lang(), lang_select);
     let not_translated_msg = null;
 
     function update() {
-        const not_translated = lang_list.indexOf(lang) < 0;
-        const alt_lang = not_translated ? lang_list[0] : lang;
         if (not_translated_msg !== null) {
             not_translated_msg.remove();
         }
+        const not_translated = lang_list.indexOf(lang_select.value) < 0;
+        const alt_lang = not_translated ? lang_list[0] : lang_select.value;
         if (not_translated) {
-            const language_select = document.getElementById('language-select');
-            not_translated_msg = create_not_translated_msg(lang);
-            language_select.parentNode.insertBefore(not_translated_msg, language_select.nextSibling);
+            not_translated_msg = create_not_translated_msg(lang_select.value);
+            language.parentNode.insertBefore(not_translated_msg, language.nextSibling);
         }
         document.body.setAttribute('lang', alt_lang);
         update_language(alt_lang === 'zh-hant' ? 'zht' : alt_lang, lang_list[0]);
     }
 
     window.addEventListener('hashchange', () => {
-        lang = lang = get_default_lang();
-        select.value = lang;
+        lang_select.value = get_default_lang();
         update();
     });
-    select.addEventListener('change', () => {
-        lang = select.value;
-        window.location.hash = `#${lang}`;
+    lang_select.addEventListener('change', () => {
+        window.location.hash = `#${lang_select.value}`;
         update();
     });
     update();
