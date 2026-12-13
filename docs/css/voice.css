@@ -193,6 +193,18 @@ button:not(:disabled):hover {
     justify-content: center;
     align-items: center;
 }
+.dialog-drop {
+    width: 48px;
+    height: 48px;
+    stroke: var(--fg-color);
+    stroke-width: 2px;
+    fill: none;
+    vertical-align: top;
+}
+#drop-filename {
+    color: var(--fg-color);
+    font-size: 120%;
+}
 .dialog-drop-active {
     background: var(--hilight-color);
 }

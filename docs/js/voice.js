@@ -188,7 +188,7 @@ class VoicesPage
             this.#play_sample(t);
         });
         document.getElementById('sub-import-file').addEventListener('click', async () => {
-            const f = await this.dialog.show_upload('.json')
+            const f = await this.dialog.show_upload(this.lang.res['voice-profile'], '.json')
             if (f) this.import_file(f);
         });
         document.getElementById('sub-export-file').addEventListener('click', () => {
@@ -326,7 +326,7 @@ class VoicesPage
         }
     }
     async #select_voice_icon() {
-        const f = await this.dialog.show_upload('.png, .gif, .jpg, .jpeg', 'test');
+        const f = await this.dialog.show_upload(this.lang.res['voice-icon'], '.png, .gif, .jpg, .jpeg');
         if (f !== null) {
             VoicesPage.#load_icon_file(this.voice_icon, f);
             this.update_btn.disabled = false;
@@ -500,7 +500,7 @@ class ConfigPage
             const lang = target.dataset.lang;
             const speech_lang = speech_langs[lang];
             if (target.classList.contains('config-dic-import')) {
-                const f = await dialog.show_upload('.txt');
+                const f = await dialog.show_upload(`dict_${lang}.txt`, '.txt');
                 if (f !== null) {
                     ConfigPage.#enable_dic_buttons(false);
                     const src = await f.text();
@@ -663,7 +663,7 @@ async function initialize()
     lang_page.update();
     const speech_lang = lang_page.get_speech_lang();
     await speech_lang.load(db);
-    tts_page.update_parameter_ex();
+    tts_page.initialize();
 
     voices_page.on_list_change = () => tts_page.refresh_icon = true;
 

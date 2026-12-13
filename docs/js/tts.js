@@ -238,15 +238,8 @@ export class TtsPage
         this.text_changed = false;
         this.is_page_showing = false;
 
-        this.param_ctrl = {
-            speed: new NumberControl(this.parameter_node, 'speed', {min:60, max:900, step:10, val:480, unit:'syl/min'}),
-            pitch: new NumberControl(this.parameter_node, 'pitch', {min:-2400, max:2400, step:100, val:0, unit:'cents'}),
-            accent: new NumberControl(this.parameter_node, 'accent', {min:0, max:1200, step:20, val:400, unit:'cents'}),
-            volume: new NumberControl(this.parameter_node, 'volume', {min:-20, max:0, step:1, val:0, unit:'dB'}),
-            flutter: new NumberControl(this.parameter_node, 'flutter', {min:0, max:256, step:8, val:32, unit:'/ 256'}),
-            stress: new NumberControl(this.parameter_node, 'stress-time', {min:0, max:10, step:1, val:0, unit:'/ 10'}),
-        };
-        this.param_ext = {};
+        this.param_ctrl = null;
+        this.param_ext = null;
 
         this.#init_language(lang.get_speech_lang());
 
@@ -508,10 +501,6 @@ export class TtsPage
                 break;
             }
         });
-        this.stop_mark.style.display = 'none';
-        this.#enable_player_buttons();
-        this.#update_undo_button();
-        this.#set_filename('');
     }
 
     #init_language(speech_lang) {
@@ -528,7 +517,25 @@ export class TtsPage
         this.filename_area.textContent = (name === '' ? '' : ': ' + name);
     }
 
-    update_parameter_ex() {
+    initialize() {
+        const lang = speech_langs[this.tts_language.value];
+        this.param_ctrl = {
+            speed: new NumberControl(this.parameter_node, 'speed', {min:60, max:900, step:10, val:lang.params.speed, unit:'syl/min'}),
+            pitch: new NumberControl(this.parameter_node, 'pitch', {min:-2400, max:2400, step:100, val:0, unit:'cents'}),
+            accent: new NumberControl(this.parameter_node, 'accent', {min:0, max:1200, step:20, val:lang.params.accent, unit:'cents'}),
+            volume: new NumberControl(this.parameter_node, 'volume', {min:-20, max:0, step:1, val:0, unit:'dB'}),
+            flutter: new NumberControl(this.parameter_node, 'flutter', {min:0, max:256, step:8, val:32, unit:'/ 256'}),
+            stress: new NumberControl(this.parameter_node, 'stress-time', {min:0, max:10, step:1, val:lang.params.accent, unit:'/ 10'}),
+        };
+        this.lang.update_node(this.parameter_node);
+        this.#update_parameter_ex();
+        this.stop_mark.style.display = 'none';
+        this.#enable_player_buttons();
+        this.#update_undo_button();
+        this.#set_filename('');
+    }
+
+    #update_parameter_ex() {
         const tag = this.tts_language.value;
         if (tag === this.prev_speech_lang) return;
 
@@ -810,7 +817,7 @@ export class TtsPage
                 this.param_ext[k].set(item[k]);
             }
             this.tts_language.value = item.lang;
-            this.update_parameter_ex();
+            this.#update_parameter_ex();
         }
     }
     #begin_edit(item) {
@@ -1056,7 +1063,7 @@ export class TtsPage
         }
         this.#set_note();
         this.#enable_player_buttons();
-        this.update_parameter_ex();
+        this.#update_parameter_ex();
     }
     #save_json_object() {
         const obj = {

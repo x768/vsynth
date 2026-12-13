@@ -80,8 +80,9 @@ export class FileDialogSet
             e.preventDefault();
         });
         this.upload_area.addEventListener('dragleave', e => {
-            e.preventDefault();
-            e.currentTarget.classList.remove('dialog-drop-active');
+            if (!e.relatedTarget || !this.upload_area.contains(e.relatedTarget)) {
+                e.currentTarget.classList.remove('dialog-drop-active');
+            }
         });
         this.upload_area.addEventListener('drop', e => {
             e.preventDefault();
@@ -165,12 +166,14 @@ export class FileDialogSet
 
     /**
      * 
+     * @param {string} filename display only
      * @param {string} filter e.g. ".txt"
      * @returns {Promise<File>}
      */
-    show_upload(filter) {
+    show_upload(filename, filter) {
         this.cancel_button.textContent = this.lang.res.close;
         this.upload_area.style.display = '';
+        document.getElementById('drop-filename').textContent = filename;
         this.file_input.setAttribute('accept', filter);
         this.on_upload_file = file => {
             this.result = file;
