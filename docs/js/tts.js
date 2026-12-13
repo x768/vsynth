@@ -71,6 +71,22 @@ class TtsItem
     get_lang() {
         return speech_langs[this.lang];
     }
+    set_lang(lang) {
+        const prev_lang = speech_langs[this.lang];
+        if (prev_lang) {
+            for (const [k] of prev_lang.ext_param) {
+                delete this[k];
+            }
+        }
+        this.lang = lang.tag;
+        this.speed = lang.params.speed;
+        this.accent = lang.params.accent;
+        this.stress = lang.params.stress;
+        for (const [k, prm] of lang.ext_param) {
+            this[k] = prm.val;
+        }
+        this.clear_text();
+    }
     get_pfn_params() {
         return {
             speed:this.speed,
@@ -146,8 +162,12 @@ class NumberControl
         return Number.parseInt(this.num.value);
     }
     enable(b) {
-        this.range.disabled = !b;
         this.num.disabled = !b;
+        this.range.disabled = !b;
+    }
+    show(b) {
+        this.num.parentNode.style.display = b ? '' : 'none';
+        this.range.parentNode.style.display = b ? '' : 'none';
     }
 }
 export class TtsPage
@@ -238,7 +258,7 @@ export class TtsPage
             for (const it of this.items) {
                 it.unselect();
             }
-            const new_item = new TtsItem(this.voices[0], this.#get_lang_params());
+            const new_item = new TtsItem(this.voices[0], this.#get_new_item_params());
             this.#add_item(new_item);
             this.push_undo({type:'del', i:this.items.length - 1});
             new_item.select();
@@ -331,12 +351,8 @@ export class TtsPage
             }
             if (item !== null) {
                 this.push_undo({type:'text', i:item.get_index(), v:item.to_json_object()});
-                item.lang = ln.tag;
-                item.speed = ln.params.speed;
-                item.accent = ln.params.accent;
-                item.stress = ln.params.stress;
+                item.set_lang(ln);
                 this.#set_parameters(item);
-                item.clear_text();
                 this.#set_note();
             }
         });
@@ -522,6 +538,7 @@ export class TtsPage
             if (!b) nc.enable(false);
             this.param_ext[k] = nc;
         }
+        this.param_ctrl.stress.show(lang.params.stress !== 0);
         this.prev_speech_lang = tag;
         this.lang.update_node(this.parameter_ex_node);
     }
@@ -856,23 +873,18 @@ export class TtsPage
             this.pfn_update_button.disabled = true;
         }
     }
-    #get_lang_params() {
-        const lang = speech_langs[this.tts_language.value];
+    #get_new_item_params() {
         const obj = {
-            lang:lang.tag,
+            lang: this.tts_language.value,
             text: '',
             phonemic: '',
-            speed: lang.params.speed,
-            accent: lang.params.accent,
-            pitch: 0,
-            volume: 0, // dB
-            flutter: 32,
-            stress: lang.params.stress,
             pfn: [],
         };
-        const ex = lang.ext_param;
-        for (const [k, prm] of ex) {
-            obj[k] = prm.val;
+        for (const k in this.param_ctrl) {
+            obj[k] = this.param_ctrl[k].get();
+        }
+        for (const k in this.param_ext) {
+            obj[k] = this.param_ext[k].get();
         }
         return obj;
     }
@@ -880,7 +892,7 @@ export class TtsPage
         const item = this.editing_item;
         const idx = item.get_index();
         if (idx === this.items.length - 1) {
-            this.#add_item(new TtsItem(this.voices[0], this.#get_lang_params()));
+            this.#add_item(new TtsItem(this.voices[0], this.#get_new_item_params()));
             this.push_undo({type:'del', i:this.items.length - 1});
         }
         if (idx < this.items.length - 1) {

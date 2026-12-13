@@ -73,6 +73,7 @@ export const resources = {
         'tts-stress-time': 'Stress Isochrony',
         'tts-whisper': 'Whispering',
         'tts-devoice': 'Vowel Devoice',
+        'tts-rhotic': 'Rhotic Vowel',
 
         'voice-sample': 'Listen',
         'warning-laud': 'Intensity noise may occur under certain parameters.',
@@ -137,7 +138,8 @@ export const resources = {
         'tts-flutter': '震え声',
         'tts-stress-time': '強勢等時性',
         'tts-whisper': 'ささやき声',
-        'tts-devoice': '母音無声化',
+        'tts-devoice': '狭母音無声化',
+        'tts-rhotic': 'R化母音',
 
         'voice-sample': '試聴',
         'warning-laud': 'パラメーターによっては激しいノイズが発生する場合があります。',
@@ -203,7 +205,8 @@ export const resources = {
         'tts-flutter': '颤音',
         'tts-stress-time': '重音等时性',
         'tts-whisper': '耳语',
-        'tts-devoice': '元音清化',
+        'tts-devoice': '闭元音清化',
+        'tts-rhotic': '儿化元音',
 
         'voice-sample': '预听 (英语)',
         'warning-laud': '在特定参数下，可能会出现强度噪声。',
@@ -266,7 +269,8 @@ export const resources = {
         'tts-flutter': '顫音',
         'tts-stress-time': '重音等時性',
         'tts-whisper': '耳語',
-        'tts-devoice': '母音清化',
+        'tts-devoice': '閉母音清化',
+        'tts-rhotic': '兒化母音',
 
         'voice-sample': '預聽 (英語)',
         'warning-laud': '在特定參數下，可能會出現強度噪音。',

@@ -6,6 +6,7 @@ export const PARAMS = {
 };
 export const EXT_PARAM = [
     ['whisper', {min:0, max:10, step:1, val:0, unit:'/ 10'}],
+    ['rhotic', {min:0, max:10, step:1, val:6, unit:'/ 10'}],
 ];
 
 // Hello everyone.
@@ -1269,8 +1270,12 @@ export class ToSound
     constructor(prm) {
         const vi = prm.whisper !== undefined ? 10 - prm.whisper : 10;
         this.voiced = vi < 10 ? 'v' + (vi | 0) : 'v';
+        const ri = prm.rhotic ?? 6;
 
         const v = this.voiced;
+        const r = ri < 10 ? 'r' + (ri | 0) : 'r';
+        const r2 = 'r' + (ri >> 1);
+
         this.onset = {
             p: 'Lv0c 40 v0 20',
             p_h: 'Lv0c 20 c0 100 v0 20',
@@ -1289,10 +1294,10 @@ export class ToSound
             z: 'F' + v + 'c4s 40 ! 10',
             th: 'Fv0c5 40 c5v0 10',
             dh: 'F' + v + 'c3 40 c3 10',
-            sh: 'F7r2v0c5s 40 ! 30',
-            zh: 'F7r2' + v + 'c3s 40 ! 30',
-            ch: 'F7r2v0c 20 r2c5 40 r2c5v0 20',
-            jh: 'F7r2' + v + 'c 10 r2c3 40 r2c3 20',
+            sh: 'F7' + r2 + 'v0c5s 40 ! 30',
+            zh: 'F7' + r2 + v + 'c3s 40 ! 30',
+            ch: 'F7' + r2 + 'v0c 20 r2c5 40 r2c5v0 20',
+            jh: 'F7' + r2 + v + 'c 10 r2c3 40 r2c3 20',
             h: 'v0 50 v0 20',
 
             m: 'Ln' + v + ' 50',
@@ -1319,10 +1324,10 @@ export class ToSound
             v: 'L' + v + 'c8 50 ! 10',
             s: 'Fv0c5s 60 ! 10',
             z: 'F' + v + 'c4s 40 ! 10',
-            sh: 'F7r2v0c5s 50 ! 30',
-            zh: 'F7r2' + v + 'c3s 70 ! 10',
-            ch: 'F7r2v0c 20 r2c5 70 ! 10',
-            jh: 'F7r2' + v + 'c 10 r2c3 70 ! 10',
+            sh: 'F5r2v0c5s 50 ! 30',
+            zh: 'F5r2' + v + 'c3s 70 ! 10',
+            ch: 'F5r2v0c 20 r2c5 70 ! 10',
+            jh: 'F5r2' + v + 'c 10 r2c3 70 ! 10',
             th: 'Fv0c5 70 ! 10 c0 10',
             dh: 'F' + v + 'c4 60 ! 10 c0 10',
 
@@ -1330,7 +1335,7 @@ export class ToSound
             n: 'Fn' + v + ' 70 ! 10',
             ng: 'o6n' + v + ' 70 ! 10',
             l: 'f0a7' + v + ' 60 ! 10',
-            r: 'f5o5r5' + v + ' 60 ! 10',
+            r: 'f5o5' + r + v + ' 60 ! 10',
         };
 
         this.vwl_to_cns = {
@@ -1356,7 +1361,7 @@ export class ToSound
             ax: 'f5o5' + v + ' %7 !',
             axr: 'f5o5r' + v + ' %7 !',
             eh: 'fo6' + v + ' %7 !',
-            er: 'f5o6r' + v + ' %7 !',
+            er: 'f5o6' + r + v + ' %7 !',
             ah: 'o6' + v + ' %7 !',
             ao: 'o6L8' + v + ' %7 !',
             oy: 'o6L8' + v + ' %7 f8o2' + v,
