@@ -192,9 +192,7 @@ export class TtsPage
  
         this.list = document.getElementById('tts-list');
         this.sub_save = document.getElementById('sub-save-proj');
-        const sub_open = document.getElementById('sub-open-proj');
         const sub_save_as = document.getElementById('sub-save-as');
-        const sub_manage = document.getElementById('sub-manage-proj');
         this.sub_undo = document.getElementById('sub-undo');
         this.sub_redo = document.getElementById('sub-redo');
         this.filename_area = document.getElementById('filename');
@@ -210,7 +208,6 @@ export class TtsPage
         this.pfn_edit = document.getElementById('tts-pfn-edit');
         this.pfn_update_button = document.getElementById('tts-pfn-update');
         this.note_svg = document.getElementById('tts-note-svg');
-        this.item_append = document.getElementById('tts-item-add');
         this.parameter = document.getElementById('tts-parameter');
         this.voice_select = document.getElementById('tts-voice-select');
         this.play_button = document.getElementById('tts-play-stop');
@@ -248,17 +245,6 @@ export class TtsPage
         });
         this.sub_redo.addEventListener('click', () => {
             this.redo();
-        });
-
-        this.item_append.addEventListener('click', async () => {
-            for (const it of this.items) {
-                it.unselect();
-            }
-            const new_item = new TtsItem(this.voices[0], this.#get_new_item_params());
-            this.#add_item(new_item);
-            this.push_undo({type:'del', i:this.items.length - 1});
-            new_item.select();
-            this.#begin_edit(new_item);
         });
 
         this.edit_text.addEventListener('change', () => {
@@ -381,6 +367,15 @@ export class TtsPage
                 this.#del_item(idx);
             } else if ((elem = e.target.closest('.tts-item')) !== null) {
                 this.#onclick_item(Number.parseInt(elem.dataset.i));
+            } else if (e.target.closest('#tts-item-add')) {
+                for (const it of this.items) {
+                    it.unselect();
+                }
+                const new_item = new TtsItem(this.voices[0], this.#get_new_item_params());
+                this.#add_item(new_item);
+                this.push_undo({type:'del', i:this.items.length - 1});
+                new_item.select();
+                this.#begin_edit(new_item);
             }
         });
         this.voice_select.addEventListener('click', e => {
@@ -433,7 +428,7 @@ export class TtsPage
         this.wavefiles_button.addEventListener('click', () => {
             this.#wavfile_download_list();
         });
-        sub_open.addEventListener('click', async () => {
+        document.getElementById('sub-open-proj').addEventListener('click', async () => {
             const list = await this.db.get_all_projects();
             const f = await this.dialog.select_project(list, false);
             if (f !== null) {
@@ -466,7 +461,7 @@ export class TtsPage
                 this.#update_undo_button();
             }
         });
-        sub_manage.addEventListener('click', async () => {
+        document.getElementById('sub-manage-proj').addEventListener('click', async () => {
             const list = await this.db.get_all_projects();
             this.dialog.manage_project(list, this.db);
         });
@@ -677,7 +672,7 @@ export class TtsPage
         this.lang.update_node(item.elem);
         item.elem.dataset.i = this.items.length;
         this.items.push(item);
-        this.list.insertBefore(item.elem, this.item_append);
+        this.list.insertBefore(item.elem, document.getElementById('tts-item-add'));
     }
     #add_item_at(item, idx) {
         this.lang.update_node(item.elem);
@@ -736,20 +731,17 @@ export class TtsPage
                     this.items[i].unselect();
                 }
             }
-            this.#end_edit();
-            this.#set_note();
         } else if (this.ctrlkey) {
             if (item.is_selected()) {
                 item.unselect();
             } else {
                 item.select();
             }
-            this.#end_edit();
-            this.#set_note();
             this.last_select = item;
         } else if (item !== this.editing_item) {
             if (item === this.selecting_item) {
                 this.#begin_edit(item);
+                return;
             } else {
                 for (const it of this.items) {
                     if (it === item) {
@@ -758,11 +750,11 @@ export class TtsPage
                         it.unselect();
                     }
                 }
-                this.#end_edit();
-                this.#set_note();
             }
             this.last_select = item;
         }
+        this.#end_edit();
+        this.#set_note();
         this.#enable_player_buttons();
     }
     #enable_player_buttons() {
