@@ -65,6 +65,7 @@ export const resources = {
         'upload-area2': 'Click here to choose the file',
         'click-enter-text': 'Click to enter text...',
 
+        'language': 'Language',
         'tts-speed': 'Speed',
         'tts-pitch': 'Pitch',
         'tts-accent': 'Accent',
@@ -131,6 +132,7 @@ export const resources = {
         'upload-area2': 'ここをクリックしてファイルを選択',
         'click-enter-text': 'クリックしてテキストを入力...',
 
+        'language': '言語',
         'tts-speed': '話速',
         'tts-pitch': 'ピッチ',
         'tts-accent': '抑揚',
@@ -198,6 +200,7 @@ export const resources = {
         'upload-area2': '单击此处以选择文件',
         'click-enter-text': '点击以输入文字...',
 
+        'language': '语言',
         'tts-speed': '语速',
         'tts-pitch': '音高',
         'tts-accent': '重音',
@@ -262,6 +265,7 @@ export const resources = {
         'upload-area2': '單擊這裡以選擇文件',
         'click-enter-text': '單擊以輸入文字...',
 
+        'language': '語言',
         'tts-speed': '語速',
         'tts-pitch': '音高',
         'tts-accent': '重音',

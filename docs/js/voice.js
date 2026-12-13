@@ -60,7 +60,7 @@ class TabPage
 class VoicesPage
 {
     static #create_number(key, i, min, max) {
-        return $e('input', {type:'number', min, max, step:'10', size:'4', 'data-key':key, 'data-i':i});
+        return $e('input', {type:'number', 'class':'voice-param-num', min, max, step:'10', 'data-key':key, 'data-i':i});
     }
     static #set_formant_values(tr, values) {
         let i = 0;

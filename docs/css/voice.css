@@ -59,8 +59,8 @@ select {
 option {
     padding: 2px 4px;
 }
-input {
-    margin: 2px 0;
+select:disabled {
+    background: var(--border-color);
 }
 a {
     color: var(--selected-color);
@@ -89,6 +89,7 @@ textarea {
     resize: none;
 }
 input {
+    margin: 2px 0;
     padding: 1px;
 }
 input[type=range] {
@@ -104,6 +105,12 @@ input[type=number] {
     background: var(--bg-color);
     border: 1px solid var(--border-color);
     text-align: end;
+}
+input[type=text]:disabled {
+    background: var(--border-color);
+}
+input[type=number]:disabled {
+    background: var(--border-color);
 }
 ul, ol {
     padding: 6px 0 6px 2em;
@@ -398,6 +405,17 @@ button:not(:disabled):hover {
     background: var(--bg2-color);
     padding: 0 1em;
 }
+.param-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: flex-end;
+}
+.param-title {
+    width: 140px;
+}
+.param-row input[type=number] {
+    width: 70px;
+}
 #tts-voice-select {
     width: 300px;
     height: 400px;
@@ -485,6 +503,9 @@ button:not(:disabled):hover {
     padding: 12px 1em;
     overflow-y: scroll;
     min-height: 0;
+}
+.voice-param-num {
+    width: 65px;
 }
 .voice-item {
     margin: 6px 0;

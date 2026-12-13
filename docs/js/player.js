@@ -20,13 +20,17 @@ export class WavPlayer
         this.is_playing = false;
     }
 
+    /**
+     * Time elapsed since play began
+     * @returns current time [s]
+     */
     get_current_time() {
         if (this.ctx === null) return 0;
         return this.ctx.currentTime - this.start_time;
     }
 
     /**
-     * 
+     * Start playing of a single buffer
      * @param {Float32Array} src audio buffer
      * @returns {Promise<void>} wait until the sound stops.
      */
@@ -49,7 +53,7 @@ export class WavPlayer
     }
 
     /**
-     * 
+     * Start playing of multiple buffers
      * @param {() => Float32Array} on_request returns next audio buffer or null if it terminates.
      * @returns {Promise<void>} wait until the sound stops.
      */

@@ -14,12 +14,12 @@
 <div data-tab="voices" data-res="voices"></div>
 <div data-tab="config" data-res="config"></div>
 <div data-tab="help" data-res="help"></div>
-<div data-tab="language">Language</div>
+<div data-tab="language">UI Language</div>
 </nav>
 
 <div id="sub">
-<button class="sub-tts" id="sub-undo"><svg class="icon24" viewBox="-12,0,24,24"><path stroke-width="2" d="M-10,18 Q0,-2,11,18 M-11,12 L-10,18 L-5,18" /></svg></button>
-<button class="sub-tts" id="sub-redo"><svg class="icon24" viewBox="-12,0,24,24"><path stroke-width="2" d="M-11,18 Q0,-2,10,18 M11,12 L10,18 L5,18" /></svg></button>
+<button class="sub-tts" id="sub-undo"><svg class="icon24" viewBox="-12,0,24,24"><path stroke-width="2" d="M-8,8 L0,8 Q8,8,8,14 Q8,20,0,20 M-2,2 L-8,8 L-2,14" /></svg></button>
+<button class="sub-tts" id="sub-redo"><svg class="icon24" viewBox="-12,0,24,24"><path stroke-width="2" d="M8,8 L0,8 Q-8,8,-8,14 Q-8,20,0,20 M2,2 L8,8 L2,14" /></svg></button>
 <button class="sub-tts" id="sub-open-proj" data-res="open-proj"></button>
 <button class="sub-tts" id="sub-save-proj" data-res="save-proj"></button>
 <button class="sub-tts" id="sub-save-as" data-res="save-as"></button>
@@ -49,7 +49,7 @@
 <div><textarea id="tts-pfn-edit" rows="6" spellcheck="false"></textarea></div>
 </div>
 <div id="tts-parameter">
-<p><select id="tts-language"></select></p>
+<div class="param-row"><div class="param-title" data-res="language"></div> <select id="tts-language"></select></div>
 <div id="tts-parameter-synth"></div>
 <div id="tts-parameter-pfn"></div>
 </div>
@@ -68,8 +68,8 @@
 <div id="voice-profile">
 <div><canvas id="voice-icon" width="32" height="32"></canvas> <input type="text" id="voice-name" value="" autocomplete="off"></div>
 <table>
-<tr><th>Base Pitch</th><td><input type="number" id="voice-pitch" min="50" max="500" value="50" size="5" step="10" data-key="pitch"> Hz</td></tr>
-<tr><th>Fricative</th><td><input type="number" id="voice-fricative" min="0" max="256" value="0" size="5" step="16" data-key="fricative"> / 256</td></tr>
+<tr><th>Base Pitch</th><td><input type="number" id="voice-pitch" class="voice-param-num" min="50" max="500" value="50" step="10" data-key="pitch"> Hz</td></tr>
+<tr><th>Fricative</th><td><input type="number" id="voice-fricative" class="voice-param-num" min="0" max="256" value="0" step="16" data-key="fricative"> / 256</td></tr>
 </table>
 <table>
 <tr id="voice-formant-header"><th></th></tr>

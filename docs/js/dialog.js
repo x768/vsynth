@@ -53,13 +53,20 @@ export class FileDialogSet
             this.result = null;
             this.dialog.close();
         });
-        this.filename_input.addEventListener('change', () => {
+        this.filename_input.addEventListener('input', () => {
             this.#on_update_filename();
         });
         this.file_input.addEventListener('change', e => {
             const f = e.currentTarget.files;
             if (f.length === 1) {
                 this.on_upload_file(f[0]);
+            }
+        });
+        this.filelist_area.addEventListener('click', e => {
+            const item = e.target.closest('.file-list-item');
+            if (item) {
+                this.filename_input.value = item.childNodes[1].textContent;
+                this.#on_update_filename();
             }
         });
         this.upload_area.addEventListener('click', () => {
@@ -247,10 +254,6 @@ export class FileDialogSet
         for (const pj of list) {
             const row = $e('div', {'class':'file-list-item'}, $e('div'), $e('div', {'class':'proj-list-item'}, pj.name));
             this.filelist_area.appendChild(row);
-            row.addEventListener('click', e => {
-                this.filename_input.value = e.currentTarget.childNodes[1].textContent;
-                this.#on_update_filename();
-            });
         }
         this.on_press_ok = () => {
             this.result = this.filename_input.value;

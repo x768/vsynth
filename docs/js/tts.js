@@ -127,9 +127,12 @@ class NumberControl
      * @param {{min:number, max:number, step:number, val:number, unit:string}} prm
      */
     constructor(root, key, prm) {
-        this.num = $e('input', {type:'number', min:prm.min, max:prm.max, step:prm.step, value:prm.val, size:5});
+        this.num = $e('input', {type:'number', min:prm.min, max:prm.max, step:prm.step, value:prm.val});
         this.range = $e('input', {type:'range', min:prm.min, max:prm.max, value:prm.val});
-        root.appendChild($e('div', null, $e('span', {'data-res':`tts-${key}`}), ' ', this.num, ` ${prm.unit}`));
+        root.appendChild($e('div', {'class':'param-row'},
+            $e('div', {'class':'param-title', 'data-res':`tts-${key}`}),
+            this.num,
+            $e('div', {'class':'param-unit'}, `${prm.unit}`)));
         root.appendChild($e('div', null, this.range));
 
         this.num.addEventListener('change', () => {
