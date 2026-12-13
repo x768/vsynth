@@ -810,7 +810,7 @@ export class ToPhonemic
                     const c = a.at(-1).at(-1);
                     a.push(c);
                 }
-                ret.push(new Word(odd ? '1 /' : '1/', a, r[0]));
+                ret.push(new Word(odd ? '1<' : '1>', a, r[0]));
                 odd = !odd;
             }
         }
@@ -971,13 +971,9 @@ class Mola
         }
     }
     set_vowel_voiceless(v, next) {
-        if (this.pitch === 0 && this.is_voiceless()) {
-            if (this.v_name === 'i') {
-                if (next === null || next.is_voiceless()) {
-                    this.vcd = v;
-                }
-            } else if (this.v_name === 'u') {
-                if (next === null || next.is_voiceless()) {
+        if (this.v_name === 'i' || this.v_name === 'u') {
+            if (this.is_voiceless() && (!next || next.is_voiceless())) {
+                if (this.pitch === 0 || (next && next.pitch > 0)) {
                     this.vcd = v;
                 }
             }
