@@ -463,7 +463,7 @@ export class TtsPage
         });
         document.getElementById('sub-manage-proj').addEventListener('click', async () => {
             const list = await this.db.get_all_projects();
-            this.dialog.manage_project(list, this.db);
+            this.dialog.manage_project(list, '.nvtts', this.lang.res['tts-project-file'], this.db);
         });
         document.body.addEventListener('keydown', e => {
             if (!this.is_page_showing) return;

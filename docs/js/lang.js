@@ -61,6 +61,7 @@ export const resources = {
         'execute': 'Execute',
         'update': 'Update',
 
+        'tts-project-file': 'TTS Project File (nvtts)',
         'voice-profile': 'Voice Definition File (json)',
         'voice-icon': 'Icon File (png/gif/jpg)',
         'click-enter-text': 'Click to enter text...',
@@ -128,6 +129,7 @@ export const resources = {
         'execute': '実行',
         'update': '更新',
 
+        'tts-project-file': 'TTSプロジェクトファイル (nvtts)',
         'voice-profile': '音声定義ファイル (json)',
         'voice-icon': 'アイコン画像 (png/gif/jpg)',
         'click-enter-text': 'クリックしてテキストを入力...',
@@ -196,6 +198,7 @@ export const resources = {
         'execute': '执行',
         'update': '更新',
 
+        'tts-project-file': 'TTS 工程文件 (nvtts)',
         'voice-profile': '声音定义文件 (json)',
         'voice-icon': '图标图像 (png/gif/jpg)',
         'click-enter-text': '点击以输入文字...',
@@ -261,6 +264,7 @@ export const resources = {
         'execute': '執行',
         'update': '更新',
 
+        'tts-project-file': 'TTS 工程文件 (nvtts)',
         'voice-profile': '聲音定義文件 (json)',
         'voice-icon': '圖示影像 (png/gif/jpg)',
         'click-enter-text': '單擊以輸入文字...',

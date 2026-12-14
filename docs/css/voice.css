@@ -87,6 +87,12 @@ textarea {
     margin: 2px;
     padding: 1px;
     resize: none;
+    font-size: 90%;
+    border: 1px solid var(--border-color);
+    background: var(--bg-color);
+}
+textarea:disabled {
+    background: var(--border-color);
 }
 input {
     margin: 2px 0;
@@ -187,7 +193,7 @@ button:not(:disabled):hover {
 #dialog-upload {
     margin: 20px;
     border: 3px dashed var(--fg-color);
-    height: 300px;
+    height: 200px;
     text-align: center;
     display: flex;
     justify-content: center;
@@ -247,7 +253,7 @@ button:not(:disabled):hover {
     background: var(--bg-color);
     border: 1px solid var(--border-color);
     display: grid;
-    grid-template-columns: 32px 1fr 24px;
+    grid-template-columns: 1fr 24px;
 }
 .file-list-item input[type=checkbox] {
     margin: 6px 4px;
@@ -266,17 +272,19 @@ button:not(:disabled):hover {
 .file-list-item:not(.active):hover {
     background: var(--hover-color);
 }
-.file-list-dl {
+.file-list-name {
     padding: 3px 5px;
-    cursor: pointer;
 }
-.file-list-dl path {
+.file-list-name path {
     stroke: var(--fg-color);
     stroke-width: 1px;
     fill: none;
 }
+.active .file-list-name path {
+    stroke: var(--bg-color);
+}
 .file-list-close {
-    padding: 3px 5px;
+    padding: 1px 5px 3px;
     cursor: pointer;
 }
 .file-list-close path {
@@ -294,7 +302,7 @@ button:not(:disabled):hover {
 .file-list-add:hover {
     background: var(--hover-color);
 }
-.active .proj-list-item {
+.active .file-list-name {
     color: var(--bg-color);
 }
 #dialog-button-row {
@@ -310,6 +318,7 @@ button:not(:disabled):hover {
     height: 16px;
     stroke-width: 2px;
     fill: none;
+    vertical-align: middle;
 }
 .icon24 {
     width: 24px;

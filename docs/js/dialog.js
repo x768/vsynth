@@ -25,7 +25,9 @@ export class FileDialogSet
         this.resolve = null;
         this.result = null;
         this.on_press_ok = null;
+        this.list_selectable = false;
         this.on_upload_file = null;
+        this.on_file_delete = null;
 
         this.dialog.addEventListener('close', () => {
             if (this.url) {
@@ -59,14 +61,20 @@ export class FileDialogSet
         this.file_input.addEventListener('change', e => {
             const f = e.currentTarget.files;
             if (f.length === 1) {
-                this.on_upload_file(f[0]);
+                if (this.on_upload_file) this.on_upload_file(f[0]);
             }
         });
         this.filelist_area.addEventListener('click', e => {
-            const item = e.target.closest('.file-list-item');
-            if (item) {
-                this.filename_input.value = item.childNodes[1].textContent;
-                this.#on_update_filename();
+            let item;
+            if ((item = e.target.closest('.file-list-close')) !== null) {
+                const t = item.parentNode;
+                if (this.on_file_delete) this.on_file_delete(t.dataset.name);
+                t.remove();
+            } else if ((item = e.target.closest('.file-list-item')) !== null) {
+                if (this.list_selectable) {
+                    this.filename_input.value = item.dataset.name;
+                    this.#on_update_filename();
+                }
             }
         });
         this.upload_area.addEventListener('click', () => {
@@ -88,8 +96,8 @@ export class FileDialogSet
             e.preventDefault();
             e.currentTarget.classList.remove('dialog-drop-active');
             const f = e.dataTransfer.files;
-            if (f.length === 1) {
-                this.on_upload_file(f[0]);
+            if (f.length === 1 && f[0].name.toLowerCase().endsWith(this.drop_accept)) {
+                if (this.on_upload_file) this.on_upload_file(f[0]);
             }
         });
         this.#hide_controls();
@@ -105,6 +113,8 @@ export class FileDialogSet
         this.warning_message.style.display = 'none';
         this.on_press_ok = null;
         this.on_upload_file = null;
+        this.on_file_delete = null;
+        this.list_selectable = false;
     }
 
     #show_dialog() {
@@ -175,6 +185,7 @@ export class FileDialogSet
         this.upload_area.style.display = '';
         document.getElementById('drop-filename').textContent = filename;
         this.file_input.setAttribute('accept', filter);
+        this.drop_accept = filter;
         this.on_upload_file = file => {
             this.result = file;
             this.dialog.close();
@@ -217,22 +228,24 @@ export class FileDialogSet
             this.url.push(url);
             const checkbox = $e('input',{type:'checkbox'});
             const link = $e('a', {href:url, download:fname}, fname);
-            const row = $e('div', {'class':'file-list-item active'}, checkbox, link);
+            const row = $e('div', {'class':'file-list-item active', 'data-name':fname}, $e('div', {'class':'file-list-name'}, checkbox, link));
             this.filelist_area.appendChild(row);
             checkbox.addEventListener('change', e => {
                 const t = e.currentTarget;
+                const item = t.parentNode.parentNode;
                 if (t.checked) {
-                    t.parentNode.classList.remove('active');
+                    item.classList.remove('active');
                 } else {
-                    t.parentNode.classList.add('active');
+                    item.classList.add('active');
                 }
             });
             link.addEventListener('click', e => {
                 const t = e.currentTarget;
-                const check = t.parentNode.getElementsByTagName('input');
+                const item = t.parentNode.parentNode;
+                const check = item.getElementsByTagName('input');
                 if (!check.checked) {
                     check.checked = true;
-                    t.parentNode.classList.remove('active');
+                    item.classList.remove('active');
                 }
             });
         }
@@ -249,13 +262,14 @@ export class FileDialogSet
         this.ok_button.textContent = is_save ? this.lang.res.save : this.lang.res.open;
         this.ok_button.style.display = '';
         this.ok_button.disabled = true;
+        this.list_selectable = true;
         this.cancel_button.textContent = this.lang.res.cancel;
         this.filelist_area.style.display = '';
         this.filename_area.style.display = '';
 
         this.filelist_area.replaceChildren();
         for (const pj of list) {
-            const row = $e('div', {'class':'file-list-item'}, $e('div'), $e('div', {'class':'proj-list-item'}, pj.name));
+            const row = $e('div', {'class':'file-list-item', 'data-name':pj.name}, $e('div', {'class':'file-list-name'}, pj.name));
             this.filelist_area.appendChild(row);
         }
         this.on_press_ok = () => {
@@ -269,7 +283,7 @@ export class FileDialogSet
         const s = this.filename_input.value;
         this.ok_button.disabled = s.length === 0;
         for (const item of this.filelist_area.childNodes) {
-            if (s === item.childNodes[1].textContent) {
+            if (s === item.dataset.name) {
                 item.classList.add('active');
             } else {
                 item.classList.remove('active');
@@ -280,42 +294,33 @@ export class FileDialogSet
     /**
      * 
      * @param {object[]} list 
+     * @param {string} filter e.g. ".txt"
+     * @param {string} filename display only
      * @param {DataHolder} db 
      * @returns {Promise<void>}
      */
-    manage_project(list, db) {
+    manage_project(list, filter, filename, db) {
         this.cancel_button.textContent = this.lang.res.close;
         this.filelist_area.style.display = '';
+        this.upload_area.style.display = '';
         this.file_input.setAttribute('accept', '.nvtts');
+        this.drop_accept = filter;
+        this.list_selectable = true;
+        document.getElementById('drop-filename').textContent = filename;
 
         this.url = [];
         this.filelist_area.replaceChildren();
 
-        const upload_row = $e('div', {'class':'file-list-add'},
-            $e('div'), $e('div', null, this.lang.res['upload-area2']), $e('div', null, create_icon('+')));
-        upload_row.addEventListener('click', () => {
-            this.file_input.click();
-        });
-        this.filelist_area.appendChild(upload_row);
-
         function add_row(name, obj, filelist, url_list) {
-            const dl = $e('a', {'class':'file-list-dl'}, create_icon('d'));
+            const dl = $e('a', {'class':'file-list-name'}, create_icon('d'), ' ', name);
             const close = $e('div', {'class':'file-list-close'}, create_icon('x'));
-            const row = $e('div', {'class':'file-list-item'}, dl, $e('div', {'class':'proj-list-item'}, name), close);
+            const row = $e('div', {'class':'file-list-item', 'data-name':name}, $e('div', null, dl), close);
 
             const url = URL.createObjectURL(new Blob([JSON.stringify(obj)]));
             dl.setAttribute('href', url);
             url_list.push(url);
             dl.setAttribute('download', name + '.nvtts');
-
-            close.addEventListener('click', e => {
-                const t = e.currentTarget.parentNode;
-                const n = t.childNodes[1].textContent;
-                db.delete_project(n);
-                t.remove();
-            });
-
-            filelist.insertBefore(row, upload_row);
+            filelist.appendChild(row);
         }
         for (const pj of list) {
             add_row(pj.name, pj.value, this.filelist_area, this.url);
@@ -327,6 +332,9 @@ export class FileDialogSet
             db.save_project(name, obj);
             add_row(name, obj, this.filelist_area, this.url);
         };
+        this.on_file_delete = (file) => {
+            db.delete_project(file);
+        }
 
         return this.#show_dialog();
     }
