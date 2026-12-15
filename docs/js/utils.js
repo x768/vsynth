@@ -33,7 +33,7 @@ export function $e(tag, attr)
 
 /**
  * Creates a small icon.
- * @param {string} type + or x or d (download icon)
+ * @param {string} type +:add, x:close, c:copy, d:download
  * @returns {SVGSVGElement}
  */
 export function create_icon(type)
@@ -46,9 +46,41 @@ export function create_icon(type)
         p.setAttribute('d', 'M0,-8 L0,8 M-8,0 L8,0');
     } else if (type === 'x') {
         p.setAttribute('d', 'M-6,-6 L6,6 M-6,6 L6,-6');
+    } else if (type === 'c') {
+        p.setAttribute('d', 'M-7,-4 L-7,7 L4,7 L4,-4 z M-4,-7 L7,-7 L7,4');
     } else {
         p.setAttribute('d', 'M0,-8 L0,2 M-4,-2 L0,2 L4,-2 M-7,0 L-7,5 L7,5 L7,0');
     }
     e.appendChild(p);
     return e;
+}
+
+export function get_safe_name(n, self, list)
+{
+    const names = new Set();
+    if (list instanceof Array) {
+        for (const item of list) {
+            if (!self || self !== item.name) names.add(item.name);
+        }
+    } else if (list instanceof Map) {
+        for (const [k] of list) {
+            if (!self || self !== k) names.add(k);
+        }
+    }
+    if (!names.has(n)) return n;
+
+    const m = n.match(/-(\d+)$/);
+    let s, i;
+    if (m) {
+        s = n.substring(0, n.length - m[1].length);
+        i = Number.parseInt(m[1]) + 1;
+    } else {
+        s = n + '-';
+        i = 1;
+    }
+    while (true) {
+        const t = s + i;
+        if (!names.has(t)) return t;
+        i++;
+    }
 }

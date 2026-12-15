@@ -5,7 +5,7 @@ import { WavPlayer } from './player.js';
 import { FileDialogSet } from './dialog.js';
 import { speech_langs, resources } from './lang.js';
 import { TtsPage } from './tts.js';
-import { create_icon, $e } from './utils.js';
+import { create_icon, get_safe_name, $e } from './utils.js';
 
 class TabPage
 {
@@ -168,7 +168,7 @@ class VoicesPage
                 if (elem.getAttribute('type') === 'number') {
                     this.#update_number_input(elem);
                 } else {
-                    elem.value = this.#get_safe_name(elem.value, this.selected_voice.name);
+                    elem.value = get_safe_name(elem.value, this.selected_voice.name, this.voices);
                 }
                 this.update_btn.disabled = false;
             }
@@ -233,7 +233,7 @@ class VoicesPage
      */
     copy_voice() {
         const voice = { ...this.selected_voice };
-        voice.name = this.#get_safe_name(voice.name, null);
+        voice.name = get_safe_name(voice.name, null, this.voices);
         this.voices.push(voice);
         this.#append(voice);
         this.#select_profile(voice);
@@ -278,7 +278,7 @@ class VoicesPage
         const name = file.name.replace(/\.json$/i, '');
         const src = await file.text();
         const voice = JSON.parse(src);
-        voice.name = this.#get_safe_name(name, null);
+        voice.name = get_safe_name(name, null, this.voices);
         if (!voice.icon) {
             voice.icon = VoicesPage.#create_default_icon(this.voice_icon);
         }
@@ -382,28 +382,6 @@ class VoicesPage
         const ctx = this.voice_icon.getContext('2d');
         ctx.clearRect(0, 0, this.voice_icon.width, this.voice_icon.height);
         ctx.drawImage(image, 0, 0, this.voice_icon.width, this.voice_icon.height);
-    }
-    #get_safe_name(n, self) {
-        const names = new Set();
-        for (const v of this.voices) {
-            if (!self || self !== v.name) names.add(v.name);
-        }
-        if (!names.has(n)) return n;
-
-        const m = n.match(/-(\d+)$/);
-        let s, i;
-        if (m) {
-            s = n.substring(0, n.length - m[1].length);
-            i = Number.parseInt(m[1]) + 1;
-        } else {
-            s = n + '-';
-            i = 1;
-        }
-        while (true) {
-            const t = s + i;
-            if (!names.has(t)) return t;
-            i++;
-        }
     }
     static #get_formant_values(tr) {
         const ret = [];

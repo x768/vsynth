@@ -1,4 +1,4 @@
-import { $e } from './utils.js';
+import { $e, get_safe_name } from './utils.js';
 import { create_icon } from './utils.js';
 
 export class FileDialogSet
@@ -28,6 +28,7 @@ export class FileDialogSet
         this.list_selectable = false;
         this.on_upload_file = null;
         this.on_file_delete = null;
+        this.on_file_copy = null;
 
         this.dialog.addEventListener('close', () => {
             if (this.url) {
@@ -66,15 +67,13 @@ export class FileDialogSet
         });
         this.filelist_area.addEventListener('click', e => {
             let item;
-            if ((item = e.target.closest('.file-list-close')) !== null) {
-                const t = item.parentNode;
-                if (this.on_file_delete) this.on_file_delete(t.dataset.name);
-                t.remove();
-            } else if ((item = e.target.closest('.file-list-item')) !== null) {
-                if (this.list_selectable) {
-                    this.filename_input.value = item.dataset.name;
-                    this.#on_update_filename();
-                }
+            if ((item = e.target.closest('.file-list-delete')) !== null) {
+                if (this.on_file_delete) this.on_file_delete(item.parentNode);
+            } else if ((item = e.target.closest('.file-list-copy')) !== null) {
+                if (this.on_file_copy) this.on_file_copy(item.parentNode);
+            } else if (this.list_selectable && (item = e.target.closest('.file-list-item')) !== null) {
+                this.filename_input.value = item.dataset.name;
+                this.#on_update_filename();
             }
         });
         this.upload_area.addEventListener('click', () => {
@@ -114,6 +113,7 @@ export class FileDialogSet
         this.on_press_ok = null;
         this.on_upload_file = null;
         this.on_file_delete = null;
+        this.on_file_copy = null;
         this.list_selectable = false;
     }
 
@@ -255,7 +255,7 @@ export class FileDialogSet
     /**
      * 
      * @param {object[]} list 
-     * @param {boolean} is_save 
+     * @param {boolean} is_save OK button as "save" or "open"
      * @returns {Promise<string>}
      */
     select_project(list, is_save) {
@@ -305,37 +305,77 @@ export class FileDialogSet
         this.upload_area.style.display = '';
         this.file_input.setAttribute('accept', '.nvtts');
         this.drop_accept = filter;
-        this.list_selectable = true;
         document.getElementById('drop-filename').textContent = filename;
 
         this.url = [];
         this.filelist_area.replaceChildren();
 
-        function add_row(name, obj, filelist, url_list) {
-            const dl = $e('a', {'class':'file-list-name'}, create_icon('d'), ' ', name);
-            const close = $e('div', {'class':'file-list-close'}, create_icon('x'));
-            const row = $e('div', {'class':'file-list-item', 'data-name':name}, $e('div', null, dl), close);
-
-            const url = URL.createObjectURL(new Blob([JSON.stringify(obj)]));
-            dl.setAttribute('href', url);
-            url_list.push(url);
-            dl.setAttribute('download', name + '.nvtts');
-            filelist.appendChild(row);
-        }
+        const pj_map = new Map();
         for (const pj of list) {
-            add_row(pj.name, pj.value, this.filelist_area, this.url);
+            pj_map.set(pj.name, pj.value);
         }
-        this.on_upload_file = async (file) => {
+
+        function is_name_valid(name) {
+            return name.length > 0 && !pj_map.has(name);
+        }
+
+        for (const pj of list) {
+            this.#filelist_add(pj.name, pj.value, null);
+        }
+        this.on_upload_file = async file => {
             const name = file.name.replace(/\.nvtts$/i, '');
             const src = await file.text();
             const obj = JSON.parse(src);
-            db.save_project(name, obj);
-            add_row(name, obj, this.filelist_area, this.url);
+            const name2 = get_safe_name(name, null, pj_map);
+            db.save_project(name2, obj);
+            this.#filelist_add(name2, obj, null);
+            pj_map.set(name2, obj);
         };
-        this.on_file_delete = (file) => {
-            db.delete_project(file);
-        }
+        this.on_file_copy = t => {
+            const proj = pj_map.get(t.dataset.name);
+            const edit = $e('input', {type:'text', 'class':'invalid', value:t.dataset.name});
+            const copy_row = $e('div', {'class':'file-list-item'}, edit);
+            this.filelist_area.insertBefore(copy_row, t.nextSibling);
+            edit.addEventListener('blur', () => {
+                copy_row.remove();
+            });
+            edit.addEventListener('input', () => {
+                if (is_name_valid(edit.value)) {
+                    edit.classList.remove('invalid');
+                } else {
+                    edit.classList.add('invalid');
+                }
+            });
+            edit.addEventListener('keydown', e => {
+                const name = edit.value;
+                if (e.key === 'Enter' && is_name_valid(name)) {
+                    db.save_project(name, proj);
+                    pj_map.set(name, proj);
+                    this.#filelist_add(name, proj, copy_row);
+                    copy_row.remove();
+                }
+            });
+            edit.focus();
+            edit.select();
+        };
+        this.on_file_delete = t => {
+            db.delete_project(t.dataset.name);
+            t.remove();
+        };
 
         return this.#show_dialog();
+    }
+
+    #filelist_add(name, obj, before) {
+        const dl = $e('a', {'class':'file-list-name'}, create_icon('d'), ' ', name);
+        const row = $e('div', {'class':'file-list-item', 'data-name':name}, $e('div', null, dl),
+            $e('div', {'class':'file-list-copy'}, create_icon('c')),
+            $e('div', {'class':'file-list-delete'}, create_icon('x')));
+
+        const url = URL.createObjectURL(new Blob([JSON.stringify(obj)]));
+        dl.setAttribute('href', url);
+        this.url.push(url);
+        dl.setAttribute('download', name + '.nvtts');
+        this.filelist_area.insertBefore(row, before);
     }
 }

@@ -5,6 +5,7 @@
     --border-color: silver;
     --hover-color: #eee;
     --warning-color: red;
+    --error-bg-color: #f88;
     --light-color: #bfefff;
     --selected-color: #0090bf;
     --light-hover-color: #9fcfef;
@@ -17,6 +18,7 @@
         --fg-color: #ddd;
         --border-color: gray;
         --hover-color: #666;
+        --error-bg-color: #a00;
         --light-color: #004068;
         --selected-color: #0090bf;
         --light-hover-color: #006090;
@@ -105,6 +107,9 @@ input[type=text] {
     color: var(--fg-color);
     background: var(--bg-color);
     border: 1px solid var(--border-color);
+}
+input[type=text].invalid {
+    background: var(--error-bg-color);
 }
 input[type=number] {
     color: var(--fg-color);
@@ -253,7 +258,7 @@ button:not(:disabled):hover {
     background: var(--bg-color);
     border: 1px solid var(--border-color);
     display: grid;
-    grid-template-columns: 1fr 24px;
+    grid-template-columns: 1fr 28px 28px;
 }
 .file-list-item input[type=checkbox] {
     margin: 6px 4px;
@@ -283,24 +288,14 @@ button:not(:disabled):hover {
 .active .file-list-name path {
     stroke: var(--bg-color);
 }
-.file-list-close {
+.file-list-delete, .file-list-copy {
     padding: 1px 5px 3px;
     cursor: pointer;
 }
-.file-list-close path {
+.file-list-delete path, .file-list-copy path {
     stroke: var(--fg-color);
     stroke-width: 2px;
     fill: none;
-}
-.file-list-add {
-    background: var(--bg-color);
-    border: 1px solid var(--border-color);
-    display: grid;
-    grid-template-columns: 32px 1fr 20px;
-    cursor: pointer;
-}
-.file-list-add:hover {
-    background: var(--hover-color);
 }
 .active .file-list-name {
     color: var(--bg-color);

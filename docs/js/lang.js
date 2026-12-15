@@ -63,8 +63,9 @@ export const resources = {
 
         'tts-project-file': 'TTS Project File (nvtts)',
         'voice-profile': 'Voice Definition File (json)',
-        'voice-icon': 'Icon File (png/gif/jpg)',
+        'voice-icon': '32x32 Image (png/gif/jpg)',
         'click-enter-text': 'Click to enter text...',
+        'copy-project': 'Copy Project',
 
         'language': 'Language',
         'tts-speed': 'Speed',
@@ -131,7 +132,7 @@ export const resources = {
 
         'tts-project-file': 'TTSプロジェクトファイル (nvtts)',
         'voice-profile': '音声定義ファイル (json)',
-        'voice-icon': 'アイコン画像 (png/gif/jpg)',
+        'voice-icon': '32x32 画像 (png/gif/jpg)',
         'click-enter-text': 'クリックしてテキストを入力...',
 
         'language': '言語',
@@ -200,7 +201,7 @@ export const resources = {
 
         'tts-project-file': 'TTS 工程文件 (nvtts)',
         'voice-profile': '声音定义文件 (json)',
-        'voice-icon': '图标图像 (png/gif/jpg)',
+        'voice-icon': '32x32 图像 (png/gif/jpg)',
         'click-enter-text': '点击以输入文字...',
 
         'language': '语言',
@@ -266,7 +267,7 @@ export const resources = {
 
         'tts-project-file': 'TTS 工程文件 (nvtts)',
         'voice-profile': '聲音定義文件 (json)',
-        'voice-icon': '圖示影像 (png/gif/jpg)',
+        'voice-icon': '32x32 影像 (png/gif/jpg)',
         'click-enter-text': '單擊以輸入文字...',
 
         'language': '語言',
