@@ -752,6 +752,8 @@ export class TtsPage
                 }
             }
             this.last_select = item;
+        } else {
+            return;
         }
         this.#end_edit();
         this.#set_note();
@@ -967,7 +969,7 @@ export class TtsPage
             for (const c of synth.get_chunk_list()) {
                 if (c.len > 0) last_chunks.push(c);
             }
-            if (!this.player.is_playing) {
+            if (i_pfn === -1) {
                 scroll_area.scrollLeft = 0;
                 next_time = this.player.get_current_time();
                 set_chunk_hilight(this);
