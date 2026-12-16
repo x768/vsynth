@@ -10,7 +10,7 @@ export const EXT_PARAM = [
 ];
 
 // 皆さんこんにちは
-export const SAMPLE_PHRASE = 'miNAsankoNNICHIWA ';
+export const SAMPLE_PHRASE = 'mi[na]sanko[nnichiwa] ';
 
 const ACCENT_0 = -2;
 const ACCENT_LAST = -3;
@@ -855,11 +855,13 @@ export class ToPhonemic
         const ret = [];
         let prev = '';
         let hi = false;
+        let prev_hi = false;
         let accent = ACCENT_0;
         for (const word of src) {
             if (word.type === ' ') {
                 prev = '';
                 hi = false;
+                prev_hi = false;
                 accent = ACCENT_0;
                 ret.push(' ');
                 continue;
@@ -873,7 +875,11 @@ export class ToPhonemic
                 if (prev === 'n' && 'aiueoy'.indexOf(c[0]) >= 0) {
                     ret.push("'");
                 }
-                ret.push(hi ? c.toUpperCase() : c);
+                if (hi !== prev_hi) {
+                    ret.push(hi ? '[' : ']');
+                }
+                ret.push(c);
+                prev_hi = hi;
                 if (accent === 0) {
                     hi = false;
                 } else if ((prev === '' || word.type !== 'z' || accent > 0) && i === 0) {
@@ -883,7 +889,7 @@ export class ToPhonemic
                 prev = c;
             }
         }
-        return ret;
+        return ret.join('');
     }
 
     conv(src) {
@@ -893,7 +899,7 @@ export class ToPhonemic
         this.debug2 = a2.join('');
         const a3 = this.#postprocess(a2);
         this.debug1 = a3.join('');
-        return ToPhonemic.#to_str(a3).join('');
+        return ToPhonemic.#to_str(a3);
     }
 }
 
@@ -1095,9 +1101,11 @@ export class ToSound
         let prev_q = false;
         let prev_mola = null;
         let edge = 0;
+        let pitch = 0;
 
-        for (const m of src.matchAll(/'| |(ky|kw|k|gy|gw|g~y|g~|g|sh|s|j|z|ts|t|ch|d|ny|n|hy|h|f|by|b|py|p|my|m|y|ry|r|w|q)?([aiueo])?/gi)) {
-            if (m[0] === ' ') {
+        for (const m of src.matchAll(/'| |\[|\]|(ky|kw|k|gy|gw|g~y|g~|g|sh|s|j|z|ts|t|ch|d|ny|n|hy|h|f|by|b|py|p|my|m|y|ry|r|w|q)?([aiueo])?/g)) {
+            const match = m[0];
+            if (match === ' ') {
                 if (prev_mola !== null) {
                     if (this.devoice !== '') {
                         prev_mola.set_vowel_voiceless(this.devoice, null);
@@ -1112,19 +1120,23 @@ export class ToSound
                     prev_q = false;
                 }
                 ret.push(' .');
+                pitch = 0;
+                continue;
+            }
+            if (match == '[' || match == ']') {
+                pitch = match === '[' ? 10 : 0;
+                continue;
             }
             const cns = m[1] || '';
             const vwl = m[2] || '';
             if (cns === '' && vwl === '') continue;
 
-            const vwl_l = vwl.toLowerCase();
-            let cns_l = cns.toLowerCase();
-            const pitch = (vwl !== vwl_l || cns !== cns_l) ? 10 : 0;
+            let cns_l = cns;
 
             let consonant = this.consonant[cns_l] || '';
-            let vowel = this.vowel[vwl_l] || '';
+            let vowel = this.vowel[vwl] || '';
 
-            if (cns_l !== '' && vwl_l === 'i') {
+            if (cns_l !== '' && vwl === 'i') {
                 // palatalization
                 if ('kg~nhpbmr'.indexOf(cns_l) >= 0) {
                     if (prev_mola && prev_mola.v !== '') {
@@ -1161,26 +1173,26 @@ export class ToSound
                 }
                 consonant = this.consonant[cns_l] || '';
             }
-            if (cns_l.length >= 2 && vwl_l.length >= 1) {
+            if (cns_l.length >= 2 && vwl.length >= 1) {
                 if (cns_l.endsWith('y')) {
-                    vowel = this.vowel['y' + vwl_l];
+                    vowel = this.vowel['y' + vwl];
                 } else if (cns_l.endsWith('w')) {
-                    vowel = this.vowel['w' + vwl_l];
+                    vowel = this.vowel['w' + vwl];
                 }
             }
             if (cns_l in this.vwl_to_cns) {
-                const vw = vwl_l !== '' ? this.vowel[vwl_l] : 'f0';
+                const vw = vwl !== '' ? this.vowel[vwl] : 'f0';
                 let c2 = '';
                 for (const k of this.vwl_to_cns[cns_l]) {
                     c2 += ToSound.get_v(vw, k);
                 }
                 consonant = c2 + consonant;
             }
-            if (cns_l === 'q' && vwl_l === '') {
-                consonant = 'g 8 g';
+            if (cns_l === 'q' && vwl === '') {
+                consonant = 'g %8 g';
             }
 
-            const mola = new Mola(consonant, vowel, cns.toLowerCase(), vwl.toLowerCase(), v, pitch);
+            const mola = new Mola(consonant, vowel, cns, vwl, v, pitch);
 
             if (pitch === 10 && (!prev_mola || prev_mola.pitch === 0)) {
                 edge = ret.length;

@@ -276,7 +276,7 @@ export class TtsPage
                 this.push_undo({type:'text', i:item.get_index(), v:item.to_json_object()});
                 this.text_changed = true;
             }
-            item.phonemic = this.edit_phonemic.value.replaceAll(/[^ -~]/g, '');
+            item.phonemic = this.edit_phonemic.value.toLowerCase().replaceAll(/[^ -~]/g, '');
             this.#set_pfn(item);
             this.#set_note();
             this.#enable_player_buttons();

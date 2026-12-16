@@ -1423,7 +1423,7 @@ export class ToSound
         let syl = new Syllable();
         let prev_syl = null;
 
-        for (const m of src.matchAll(/ |-|1|2|axr|ax|ah|ao|ae|aw|ay|aa|b|ch|dh|d|ey|eh|er|f|g|h|iy|ix|ih|jh|k|l|m|nx|ng|n|ow|oy|p|q|r|sh|s|th|t|ux|uw|uh|v|wh|w|y|zh|z/gi)) {
+        for (const m of src.matchAll(/ |-|1|2|axr|ax|ah|ao|ae|aw|ay|aa|b|ch|dh|d|ey|eh|er|f|g|h|iy|ix|ih|jh|k|l|m|nx|ng|n|ow|oy|p|q|r|sh|s|th|t|ux|uw|uh|v|wh|w|y|zh|z/g)) {
             const key = m[0];
 
             if (key === '1' || key === '2') {
@@ -1444,8 +1444,7 @@ export class ToSound
                 continue;
             }
 
-            const ch = key.toLowerCase();
-            if (syl.push(ch)) {
+            if (syl.push(key)) {
                 if (prev_syl === null) {
                     syl.amp = '10 A %8 A8';
                     prev_syl = syl;

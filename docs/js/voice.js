@@ -69,6 +69,13 @@ class VoicesPage
             i++;
         }
     }
+    static #get_formant_values(tr) {
+        const ret = [];
+        for (const input of tr.getElementsByTagName('input')) {
+            ret.push(Number.parseInt(input.value));
+        }
+        return ret;
+    }
 
     /**
      * 
@@ -382,13 +389,6 @@ class VoicesPage
         const ctx = this.voice_icon.getContext('2d');
         ctx.clearRect(0, 0, this.voice_icon.width, this.voice_icon.height);
         ctx.drawImage(image, 0, 0, this.voice_icon.width, this.voice_icon.height);
-    }
-    static #get_formant_values(tr) {
-        const ret = [];
-        for (const input of tr.getElementsByTagName('input')) {
-            ret.push(Number.parseInt(input.value));
-        }
-        return ret;
     }
     /**
      * Create voice profile from current input value
