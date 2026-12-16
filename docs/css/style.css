@@ -22,14 +22,14 @@
     padding: 0;
 }
 body {
-    padding: 0.5em 0 2em;
+    padding: 0.5em 2em 2em;
     background: var(--bg-color);
     color: var(--fg-color);
     fill: var(--fg-color);
     font-family: sans-serif;
 }
 main {
-    width: 1200px;
+    max-width: 1200px;
     margin: auto;
 }
 h1 {
@@ -91,7 +91,7 @@ path.graph {
     stroke: var(--fg-color);
 }
 #language {
-    width: 1200px;
+    max-width: 1200px;
     margin: auto;
     text-align: end;
 }
