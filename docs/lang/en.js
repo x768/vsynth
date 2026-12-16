@@ -1113,6 +1113,7 @@ export class ToPhonemic
         let group = false;
         let ordinal = false;
         let prev_ch = '';
+        let prev_ordinal = false;
         for (let i = src.length - 1; i >= 0; i--) {
             const ch = src[i];
             if (ch === ',') continue;
@@ -1137,8 +1138,8 @@ export class ToPhonemic
                 } else {
                     if (ch === '1') {
                         if (prev_ch !== '0') a.shift();
-                        const r = ToPhonemic.NUMBER_10_READING[`${ch}${prev_ch}`];
-                        a.unshift(r);
+                        const r = ToPhonemic.NUMBER_10_READING[`1${prev_ch}`];
+                        a.unshift(prev_ordinal ? r.replace(/-$/, 'th-') : r);
                     } else {
                         const r = ToPhonemic.NUMBER_10_READING[`${ch}0`];
                         a.unshift(r);
@@ -1151,6 +1152,9 @@ export class ToPhonemic
                         a[0] = a[0].replace(/-$/, 'th-');
                     }
                     ordinal = false;
+                    prev_ordinal = true;
+                } else {
+                    prev_ordinal = false;
                 }
             }
             n++;
