@@ -9,8 +9,10 @@ const resources = {
         ipa: [0, 'ألفبائية صوتية دولية'],
         pfn: [0, 'تدوين السمات الصوتية'],
         name: [0, 'اسم'],
-        consonant: null,
+        consonant: [0, 'صامت'],
+        vowel: [0, 'صائت'],
 
+        cons_part: null,
         v:  [3, 'مجهور'],
         vl: [3, 'مهموس'],
 
@@ -42,7 +44,7 @@ const resources = {
         rnd: [3, 'مدور'],
         rzd: [4, 'رائي'],
         nzd: [5, 'مؤنف'],
-        vowel: [0, 'صائت'],
+        vowel_part: [0, 'صائت'],
 
         f0: [1, 'خلفي'],
         f2: [1, 'شبه خلفي'],
@@ -62,8 +64,10 @@ const resources = {
         ipa: [0, 'Internationales Phonetisches Alphabet'],
         pfn: [0, 'Notation Phonetischer Merkmale'],
         name: [0, 'name'],
-        consonant: null,
+        consonant: [0, 'Konsonant'],
+        vowel: [0, 'Vokal'],
 
+        cons_part: null,
         v:  [0, 'stimmhafter'],
         vl: [0, 'stimmloser'],
 
@@ -95,7 +99,7 @@ const resources = {
         rnd: [0, 'Gerundeter'],
         rzd: [4, 'rhotisch'],
         nzd: [5, 'nasaliert'],
-        vowel: null,
+        vowel_part: null,
 
         f0: [2, 'Hinterzungenvokal', 'hinten'],
         f2: [2, 'Hinterzungenvokal', 'fast hinten'],
@@ -115,8 +119,10 @@ const resources = {
         ipa: [0, 'International Phonetic Alphabet'],
         pfn: [0, 'Phonetic Feature Notation'],
         name: [0, 'name'],
-        consonant: null,
+        consonant: [0, 'Consonant'],
+        vowel: [0, 'Vowel'],
 
+        cons_part: null,
         v:  [0, 'voiced'],
         vl: [0, 'voiceless'],
 
@@ -148,7 +154,7 @@ const resources = {
         rnd: [3, 'rounded'],
         rzd: [4, 'rhotic'],
         nzd: [5, 'nasalized'],
-        vowel: [6, 'vowel'],
+        vowel_part: [6, 'vowel'],
 
         f0: [2, 'back'],
         f2: [2, 'near back'],
@@ -168,8 +174,10 @@ const resources = {
         ipa: [0, 'Alfabeto Fonético Internacional'],
         pfn: [0, 'Notación de rasgos fonéticos'],
         name: [0, 'nombre'],
-        consonant: null,
+        consonant: [0, 'Consonante'],
+        vowel: [0, 'Vocal'],
 
+        cons_part: null,
         v:  [3, 'sonora'],
         vl: [3, 'sorda'],
 
@@ -201,7 +209,7 @@ const resources = {
         rnd: [3, 'redondeada'],
         rzd: [4, 'rotización'],
         nzd: [5, 'nasalizada'],
-        vowel: [0, 'vocal'],
+        vowel_part: [0, 'vocal'],
 
         f0: [2, 'posterior'],
         f2: [2, 'semiposterior'],
@@ -222,9 +230,11 @@ const resources = {
         pfn: [0, 'Notation des traits phonétiques'],
         name: [0, 'nom'],
         consonant: [0, 'consonne'],
+        vowel: [0, 'voyelles'],
 
-        v:  [4, 'voisée'],
-        vl: [4, 'sourde'],
+        cons_part: [0, 'consonne'],
+        v:  [4, 'Voisée'],
+        vl: [4, 'Sourde'],
 
         blb: [2, 'bilabiale'],
         lbd: [2, 'labio-dentale'],
@@ -254,7 +264,7 @@ const resources = {
         rnd: [3, 'arrondie'],
         rzd: [4, 'rhotique'],
         nzd: [5, 'nasalisé'],
-        vowel: [0, 'voyelles'],
+        vowel_part: [0, 'voyelles'],
 
         f0: [2, 'postérieure'],
         f2: [2, 'mi-postérieure'],
@@ -274,8 +284,10 @@ const resources = {
         ipa: [0, '国際音声記号'],
         pfn: [0, '弁別素性表記'],
         name: [0, '名称'],
-        consonant: [3, '音'],
+        consonant: [0, '子音'],
+        vowel: [0, '母音'],
 
+        cons_part: [3, '音'],
         v:  [0, '有声'],
         vl: [0, '無声'],
 
@@ -307,7 +319,7 @@ const resources = {
         rnd: [0, '円唇'],
         rzd: [5, 'R音性'],
         nzd: [6, '鼻音化'],
-        vowel: [7, '母音'],
+        vowel_part: [7, '母音'],
 
         f0: [1, '後舌'],
         f2: [1, '準後舌'],
@@ -327,8 +339,10 @@ const resources = {
         ipa: [0, '국제 음성 기호'],
         pfn: [0, '음성적 자질 표기'],
         name: [0, '이름'],
-        consonant: null,
+        consonant: [0, '자음'],
+        vowel: [0, '모음'],
 
+        cons_part: null,
         v:  [0, '유성'],
         vl: [0, '무성'],
 
@@ -360,7 +374,7 @@ const resources = {
         rnd: [1, '원순'],
         rzd: [5, 'R-착색된'],
         nzd: [6, '비음화'],
-        vowel: null,
+        vowel_part: null,
 
         f0: [0, '후설'],
         f2: [0, '근후설'],
@@ -380,8 +394,10 @@ const resources = {
         ipa: [0, 'международный фонетический алфавит'],
         pfn: [0, 'Обозначение фонетических признаков'],
         name: [0, 'имя'],
-        consonant: null,
+        consonant: [0, 'Согласные'],
+        vowel: [0, 'Гласные'],
 
+        cons_part: null,
         v: [0, 'звонкий'],
         vl: [0, 'глухой'],
 
@@ -413,7 +429,7 @@ const resources = {
         rnd: [3, 'огублённый гласный'],
         rzd: [4, 'эризованный'],
         nzd: [5, 'нисходяще-восходящий'],
-        vowel: null,
+        vowel_part: null,
 
         f0: [1, 'заднего ряда'],
         f2: [1, 'ненапряжённые задние'],
@@ -433,8 +449,10 @@ const resources = {
         ipa: [0, 'Uluslararası Fonetik Alfabe'],
         pfn: [0, 'Sesletimsel Özellik Gösterimi'],
         name: [0, 'İsim'],
-        consonant: [3, 'ünsüz'],
+        consonant: [0, 'Ünsüz'],
+        vowel: [0, 'Ünlü'],
 
+        cons_part: [3, 'ünsüz'],
         v:  [0, 'ötümlü'],
         vl: [0, 'ötümsüz'],
 
@@ -466,7 +484,7 @@ const resources = {
         rnd: [3, 'yuvarlak'],
         rzd: [4, '\'R\'lilik'],
         nzd: [5, 'genizsilleşmiş'],
-        vowel: [6, 'ünlü'],
+        vowel_part: [6, 'ünlü'],
 
         f0: [2, 'arka'],
         f2: [2, 'arkaya yakın'],
@@ -486,8 +504,10 @@ const resources = {
         ipa: [0, 'bảng phiên âm quốc tế'],
         pfn: [0, 'ký hiệu đặc điểm ngữ âm'],
         name: [0, 'danh'],
-        consonant: [0, 'âm'],
+        consonant: [0, 'Phụ âm'],
+        vowel: [0, 'Nguyên âm'],
 
+        cons_part: [0, 'âm'],
         v:  [3, 'hữu thanh'],
         vl: [3, 'vô thanh'],
 
@@ -519,7 +539,7 @@ const resources = {
         rnd: [1, 'tròn môi'],
         rzd: [5, 'âm sắc R'],
         nzd: [6, 'mũi hóa'],
-        vowel: [0, 'nguyên âm'],
+        vowel_part: [0, 'nguyên âm'],
 
         f0: [2, 'sau', 'hàng sau'],
         f2: [2, 'sau', 'hàng sau'],
@@ -539,8 +559,10 @@ const resources = {
         ipa: [0, '国际音标'],
         pfn: [0, '语音特征记谱'],
         name: [0, '名称'],
-        consonant: [3, '音'],
+        consonant: [0, '辅音'],
+        vowel: [0, '元音'],
 
+        cons_part: [3, '音'],
         v:  [1, '浊'],
         vl: [1, '清'],
 
@@ -572,7 +594,7 @@ const resources = {
         rnd: [3, '圆唇'],
         rzd: [5, '儿化'],
         nzd: [6, '鼻音化'],
-        vowel: [7, '元音'],
+        vowel_part: [7, '元音'],
 
         f0: [2, '后'],
         f2: [2, '次后'],
@@ -592,8 +614,10 @@ const resources = {
         ipa: [0, '國際音標'],
         pfn: [0, '語音特徵記譜'],
         name: [0, '名稱'],
-        consonant: [3, '音'],
+        consonant: [0, '子音'],
+        vowel: [0, '母音'],
 
+        cons_part: [3, '音'],
         v:  [1, '濁'],
         vl: [1, '清'],
 
@@ -625,7 +649,7 @@ const resources = {
         rnd: [3, '圓唇'],
         rzd: [5, '兒化'],
         nzd: [6, '鼻音化'],
-        vowel: [7, '母音'],
+        vowel_part: [7, '母音'],
 
         f0: [2, '後'],
         f2: [2, '次後'],
@@ -722,7 +746,7 @@ function get_c_name(k, lang)
     for (const s of k.split('-')) {
         ret.push(d[s]);
     }
-    if (d.consonant !== null) ret.push(d.consonant);
+    if (d.cons_part !== null) ret.push(d.cons_part);
     return array_to_name(ret, option[lang]);
 }
 
@@ -767,7 +791,7 @@ function get_v_name(pfn, lang)
     ret.push(d[s2]);
     const s3 = pfn.indexOf('L') >= 0 ? 'rnd' : 'unr';
     ret.push(d[s3]);
-    if (d.vowel !== null) ret.push(d.vowel);
+    if (d.vowel_part !== null) ret.push(d.vowel_part);
 
     return array_to_name(ret, option[lang]);
 }
@@ -843,6 +867,27 @@ function get_default_lang()
     }
     return 'en';
 }
+function set_page(name)
+{
+    for (const tab of document.getElementById('tabs').childNodes) {
+        if (tab instanceof HTMLElement) {
+            if (tab.dataset.page === name) {
+                tab.classList.add('tab-selected');
+            } else {
+                tab.classList.remove('tab-selected');
+            }
+        }
+    }
+    for (const page of document.getElementById('tabpage').childNodes) {
+        if (page instanceof HTMLElement) {
+            if (page.getAttribute('id') === name) {
+                page.style.display = '';
+            } else {
+                page.style.display = 'none';
+            }
+        }
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () =>
 {
@@ -883,7 +928,7 @@ document.addEventListener('DOMContentLoaded', () =>
         }
     }
 
-    document.getElementById('flow').addEventListener('click', e => {
+    document.getElementById('tabpage').addEventListener('click', e => {
         const target = e.target;
         if (target.classList.contains('ipa')) {
             select_cell(target, true);
@@ -931,7 +976,12 @@ document.addEventListener('DOMContentLoaded', () =>
             select_cell(selected_cell, true);
         }
     });
+    document.getElementById('tabs').addEventListener('click', e => {
+        const item = e.target;
+        if (item.dataset.page) set_page(item.dataset.page);
+    });
 
+    set_page('consonant-page');
     update_text(language.value);
     select_cell(document.getElementById('phone-def'), true);
 });
