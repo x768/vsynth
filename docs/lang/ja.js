@@ -1008,7 +1008,6 @@ export class ToSound
         this.voiced = vi < 10 ? 'v' + (vi | 0) : 'v';
         const di = prm.devoice !== undefined ? vi * (10 - prm.devoice) / 10 : vi * 0.4;
         this.devoice = di < vi ? 'v' + (di | 0) : '';
-        this.reduce_pitch = prm.reduce_pitch ?? true;
 
         const v = this.voiced;
         this.consonant = {
@@ -1100,26 +1099,20 @@ export class ToSound
         const ret = [];
         let prev_q = false;
         let prev_mola = null;
-        let edge = 0;
         let pitch = 0;
 
-        for (const m of src.matchAll(/'| |\[|\]|(ky|kw|k|gy|gw|g~y|g~|g|sh|s|j|z|ts|t|ch|d|ny|n|hy|h|f|by|b|py|p|my|m|y|ry|r|w|q)?([aiueo])?/g)) {
+        for (const m of (src + ' ').matchAll(/'| |\[|\]|(ky|kw|k|gy|gw|g~y|g~|g|sh|s|j|z|ts|t|ch|d|ny|n|hy|h|f|by|b|py|p|my|m|y|ry|r|w|q)?([aiueo])?/g)) {
             const match = m[0];
             if (match === ' ') {
                 if (prev_mola !== null) {
                     if (this.devoice !== '') {
                         prev_mola.set_vowel_voiceless(this.devoice, null);
                     }
-                    if (this.reduce_pitch && prev_mola.pitch > 0) {
-                        for (let i = edge; i < ret.length && ret[i].pitch === 10; i++) {
-                            ret[i].pitch = 6;
-                        }
-                    }
                     if (prev_mola.amp === '') prev_mola.amp = '%7 A8';
                     prev_mola = null;
                     prev_q = false;
                 }
-                ret.push(' .');
+                if (ret.length === 0 || ret.at(-1) !== ' .') ret.push(' .');
                 pitch = 0;
                 continue;
             }
@@ -1131,11 +1124,10 @@ export class ToSound
             const vwl = m[2] || '';
             if (cns === '' && vwl === '') continue;
 
-            let cns_l = cns;
-
-            let consonant = this.consonant[cns_l] || '';
+            let consonant = this.consonant[cns] || '';
             let vowel = this.vowel[vwl] || '';
 
+            let cns_l = cns;
             if (cns_l !== '' && vwl === 'i') {
                 // palatalization
                 if ('kg~nhpbmr'.indexOf(cns_l) >= 0) {
@@ -1193,11 +1185,6 @@ export class ToSound
             }
 
             const mola = new Mola(consonant, vowel, cns, vwl, v, pitch);
-
-            if (pitch === 10 && (!prev_mola || prev_mola.pitch === 0)) {
-                edge = ret.length;
-            }
-
             if (prev_mola && prev_mola.c_name === 'n' && prev_mola.v_name === '') {
                 // 「ん」の異音
                 switch (cns_l) {
@@ -1238,18 +1225,6 @@ export class ToSound
             }
             ret.push(mola);
             prev_mola = mola;
-        }
-        if (prev_mola) {
-            if (this.devoice !== '') {
-                prev_mola.set_vowel_voiceless(this.devoice, null);
-            }
-            if (prev_mola.amp === '') prev_mola.amp = '%7 A8';
-
-            if (this.reduce_pitch && prev_mola.pitch > 0) {
-                for (let i = edge; i < ret.length && ret[i].pitch === 10; i++) {
-                    ret[i].pitch = 6;
-                }
-            }
         }
         return ret.map(m => m.toString());
     }

@@ -1423,7 +1423,7 @@ export class ToSound
         let syl = new Syllable();
         let prev_syl = null;
 
-        for (const m of src.matchAll(/ |-|1|2|axr|ax|ah|ao|ae|aw|ay|aa|b|ch|dh|d|ey|eh|er|f|g|h|iy|ix|ih|jh|k|l|m|nx|ng|n|ow|oy|p|q|r|sh|s|th|t|ux|uw|uh|v|wh|w|y|zh|z/g)) {
+        for (const m of (src + ' ').matchAll(/ |-|1|2|axr|ax|ah|ao|ae|aw|ay|aa|b|ch|dh|d|ey|eh|er|f|g|h|iy|ix|ih|jh|k|l|m|nx|ng|n|ow|oy|p|q|r|sh|s|th|t|ux|uw|uh|v|wh|w|y|zh|z/g)) {
             const key = m[0];
 
             if (key === '1' || key === '2') {
@@ -1440,7 +1440,9 @@ export class ToSound
                     if (key === ' ') prev_syl = null;
                     syl = new Syllable();
                 }
-                if (key === ' ') ret.push(' .');
+                if (key === ' ') {
+                    if (ret.length === 0 || ret.at(-1) !== ' .') ret.push(' .');
+                }
                 continue;
             }
 
@@ -1450,11 +1452,6 @@ export class ToSound
                     prev_syl = syl;
                 }
             }
-        }
-        if (!syl.is_empty()) {
-            if (syl.amp === '') syl.amp = '%8 A8';
-            this.#fix_syl(syl);
-            ret.push(syl);
         }
         return ret.map(m => m.toString());
     }
