@@ -333,7 +333,7 @@ class VoicesPage
         }
     }
     async #select_voice_icon() {
-        const f = await this.dialog.show_upload(this.lang.res['voice-icon'], '.png, .gif, .jpg, .jpeg');
+        const f = await this.dialog.show_upload(this.lang.res['voice-icon'], '.png,.gif,.jpg,.jpeg');
         if (f !== null) {
             VoicesPage.#load_icon_file(this.voice_icon, f);
             this.update_btn.disabled = false;

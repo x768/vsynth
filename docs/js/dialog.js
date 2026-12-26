@@ -95,8 +95,14 @@ export class FileDialogSet
             e.preventDefault();
             e.currentTarget.classList.remove('dialog-drop-active');
             const f = e.dataTransfer.files;
-            if (f.length === 1 && f[0].name.toLowerCase().endsWith(this.drop_accept)) {
-                if (this.on_upload_file) this.on_upload_file(f[0]);
+            if (f.length === 1) {
+                const fname = f[0].name.toLocaleLowerCase();
+                for (const ext of this.drop_accept) {
+                    if (fname.endsWith(ext) && this.on_upload_file) {
+                        this.on_upload_file(f[0]);
+                        break;
+                    }
+                }
             }
         });
         this.#hide_controls();
@@ -185,7 +191,7 @@ export class FileDialogSet
         this.upload_area.style.display = '';
         document.getElementById('drop-filename').textContent = filename;
         this.file_input.setAttribute('accept', filter);
-        this.drop_accept = filter;
+        this.drop_accept = filter.split(',');
         this.on_upload_file = file => {
             this.result = file;
             this.dialog.close();
