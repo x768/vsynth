@@ -5,7 +5,7 @@ import { get_dictionary } from './docs/lib/helper.js';
 import * as ja from './docs/lang/ja.js';
 
 
-const src = 'おはようございます。';
+const src = 'これは合成音声です。';
 
 const to_phonemic = new ja.ToPhonemic();
 to_phonemic.load(get_dictionary('dict_ja.txt'));
@@ -16,4 +16,4 @@ const synth = new VoiceSynth(DEFAULT_VOICE, ja.PARAMS);
 synth.add_pfn(pfn);
 
 const wav = new WavFile(1, 1);
-writeFileSync('ohayou.wav', wav.create([synth]));
+writeFileSync('test.wav', wav.create([synth]));

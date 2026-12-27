@@ -8,8 +8,9 @@
 
 ### Features
 
-- Speech synthesis software implemented entirely in JavaScript
-- Robot voice synthesized from a sine wave and white noise
+- Speech synthesis software implemented entirely in JavaScript.
+- The synthesis process completes in a short time. (In fact, loading the dictionary takes longer.)
+- The quality is such that you can tell it’s a robot’s voice.
 
 ### Web application
 
@@ -52,7 +53,7 @@ import { get_dictionary } from 'ninbosvoice-tts/lib/helper.js';
 import * as en from 'ninbosvoice-tts/lang/en.js';
 
 
-const src = 'Hello.';
+const src = 'I am a speech synthesizer.';
 
 const to_phonemic = new en.ToPhonemic();
 to_phonemic.load(get_dictionary('dict_en.txt'));
@@ -63,7 +64,7 @@ const synth = new VoiceSynth(DEFAULT_VOICE, en.PARAMS);
 synth.add_pfn(pfn);
 
 const wav = new WavFile(1, 1);
-writeFileSync('hello.wav', wav.create([synth]));
+writeFileSync('test.wav', wav.create([synth]));
 ```
 
 It will work even if you import the individual file directly, without using npm.
@@ -81,8 +82,9 @@ https://github.com/espeak-ng/espeak-ng/
 
 ### 特徴
 
-- JavaScriptのみで実装した音声合成ソフトウェア
-- 正弦波とホワイトノイズから合成したロボットボイス
+- JavaScriptのみで実装した音声合成ソフトウェアです。
+- 合成処理は短時間で完了します。(むしろ辞書のロードのほうが時間がかかる)
+- 明らかにロボットボイスとわかる品質です。
 
 ### Webアプリ版を使う
 
@@ -125,7 +127,7 @@ import { get_dictionary } from 'ninbosvoice-tts/lib/helper.js';
 import * as ja from 'ninbosvoice-tts/lang/ja.js';
 
 
-const src = 'おはようございます。';
+const src = 'これは合成音声です。';
 
 const to_phonemic = new ja.ToPhonemic();
 to_phonemic.load(get_dictionary('dict_ja.txt'));
@@ -136,7 +138,7 @@ const synth = new VoiceSynth(DEFAULT_VOICE, ja.PARAMS);
 synth.add_pfn(pfn);
 
 const wav = new WavFile(1, 1);
-writeFileSync('ohayou.wav', wav.create([synth]));
+writeFileSync('test.wav', wav.create([synth]));
 ```
 
 npm を使用せず、ファイル単体を import しても動作します。
